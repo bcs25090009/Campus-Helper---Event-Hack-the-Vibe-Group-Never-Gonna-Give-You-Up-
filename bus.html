@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>UTS Bus Tracker - Campus Helper</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --card-bg: rgba(255,255,255,0.82);
+      --text: #1e293b;
+      --text-light: #64748b;
+      --radius: 22px;
+      --shadow-sm: 0 6px 20px rgba(0,0,0,0.08);
+      --shadow-lg: 0 20px 50px rgba(0,0,0,0.13);
+      --blur: blur(18px);
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(to bottom, #0b1f3a 50%, #ffffff 50%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 60px;
+      line-height: 1.6;
+    }
+
+    .container { max-width: 900px; margin: 0 auto; }
+
+    header { text-align: center; padding: 48px 20px 28px; }
+
+    h1 {
+      font-size: 2.8rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #6366f1, #a855f7);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .header-sub { color: var(--text-light); font-size: 1rem; }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 18px 0 32px;
+      padding: 10px 22px;
+      background: white;
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s;
+    }
+    .back-btn:hover { background: var(--primary); color: white; transform: translateY(-2px); }
+
+    /* ── LIVE BADGE ── */
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fee2e2;
+      color: #dc2626;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+    }
+
+    .live-dot {
+      width: 8px; height: 8px;
+      background: #dc2626;
+      border-radius: 50%;
+      animation: blink 1.2s infinite;
+    }
+
+    @keyframes blink {
+      0%,100% { opacity: 1; }
+      50% { opacity: 0.2; }
+    }
+
+    /* ── CURRENT TIME ── */
+    .clock-row {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .clock {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* ── STATUS BANNER ── */
+    .status-banner {
+      background: var(--card-bg);
+      backdrop-filter: var(--blur);
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,0.5);
+      box-shadow: var(--shadow-lg);
+      padding: 28px 28px 24px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .service-status {
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 6px 18px;
+      border-radius: 999px;
+      display: inline-block;
+      margin-bottom: 16px;
+    }
+
+    .service-status.active   { background: #dcfce7; color: #166534; }
+    .service-status.between  { background: #fef9c3; color: #854d0e; }
+    .service-status.ended    { background: #f1f5f9; color: #64748b; }
+
+    .trip-label {
+      font-size: 1rem;
+      color: var(--text-light);
+      margin-bottom: 6px;
+    }
+
+    .trip-name {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 20px;
+    }
+
+    /* ── ROUTE PROGRESS BAR ── */
+    .route-track {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin: 8px 0 24px;
+      padding: 0 10px;
+    }
+
+    .route-line {
+      position: absolute;
+      top: 18px;
+      left: 10%;
+      right: 10%;
+      height: 4px;
+      background: #e2e8f0;
+      border-radius: 4px;
+      z-index: 0;
+    }
+
+    .route-progress {
+      position: absolute;
+      top: 18px;
+      left: 10%;
+      height: 4px;
+      background: linear-gradient(90deg, #6366f1, #a855f7);
+      border-radius: 4px;
+      z-index: 1;
+      transition: width 1s linear;
+    }
+
+    .stop-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      z-index: 2;
+      flex: 1;
+    }
+
+    .stop-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 3px solid #e2e8f0;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      transition: all 0.4s;
+    }
+
+    .stop-circle.done  { border-color: var(--primary); background: var(--primary); color: white; }
+    .stop-circle.active { border-color: var(--green); background: var(--green); color: white; animation: pulse-circle 1.5s infinite; }
+    .stop-circle.next  { border-color: var(--amber); background: white; color: var(--amber); }
+
+    @keyframes pulse-circle {
+      0%,100% { box-shadow: 0 0 0 0 rgba(16,185,129,0.4); }
+      50%      { box-shadow: 0 0 0 10px rgba(16,185,129,0); }
+    }
+
+    .stop-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text-light);
+      max-width: 90px;
+      line-height: 1.3;
+    }
+
+    .stop-name.active { color: var(--green); }
+    .stop-name.done   { color: var(--primary); }
+
+    /* ── BUS ICON ON ROUTE ── */
+    .bus-icon-wrapper {
+      position: absolute;
+      top: 3px;
+      z-index: 3;
+      transition: left 1.5s ease;
+    }
+
+    .bus-emoji {
+      font-size: 1.6rem;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.2));
+      animation: bounce-bus 2s infinite;
+    }
+
+    @keyframes bounce-bus {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-4px); }
+    }
+
+    /* ── ETA CARD ── */
+    .eta-row {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .eta-card {
+      flex: 1;
+      background: var(--card-bg);
+      backdrop-filter: var(--blur);
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.5);
+      box-shadow: var(--shadow-sm);
+      padding: 20px 16px;
+      text-align: center;
+    }
+
+    .eta-card .label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-light);
+      margin-bottom: 8px;
+    }
+
+    .eta-card .value {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1;
+    }
+
+    .eta-card .value.green { color: var(--green); }
+    .eta-card .value.red   { color: var(--red); }
+    .eta-card .value.small { font-size: 1.4rem; }
+
+    .eta-card .sub {
+      font-size: 0.82rem;
+      color: var(--text-light);
+      margin-top: 4px;
+    }
+
+    /* ── SCHEDULE TABLE ── */
+    .schedule-card {
+      background: var(--card-bg);
+      backdrop-filter: var(--blur);
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,0.5);
+      box-shadow: var(--shadow-sm);
+      padding: 24px 24px 20px;
+      margin-bottom: 20px;
+    }
+
+    .schedule-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .schedule-title i { color: var(--primary); }
+
+    .schedule-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .schedule-table th {
+      background: var(--primary);
+      color: white;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .schedule-table th:first-child { border-radius: 8px 0 0 0; }
+    .schedule-table th:last-child  { border-radius: 0 8px 0 0; }
+
+    .schedule-table td {
+      padding: 11px 12px;
+      font-size: 0.9rem;
+      border-bottom: 1px solid #f1f5f9;
+      color: var(--text);
+    }
+
+    .schedule-table tr.current-trip td {
+      background: #ede9fe;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .schedule-table tr.past-trip td {
+      color: #94a3b8;
+      text-decoration: line-through;
+    }
+
+    .schedule-table tr.next-trip td {
+      background: #fefce8;
+    }
+
+    .trip-badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .trip-badge.now  { background: #dcfce7; color: #166534; }
+    .trip-badge.next { background: #fef9c3; color: #854d0e; }
+
+    /* ── LAST UPDATED ── */
+    .footer-note {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-light);
+      margin-top: 10px;
+    }
+
+    /* ── NO SERVICE PANEL ── */
+    #no-service-panel {
+      display: none;
+      text-align: center;
+      padding: 16px 0;
+    }
+
+    #no-service-panel .big-icon {
+      font-size: 4rem;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+    }
+
+    #no-service-panel p { color: var(--text-light); }
+    #no-service-panel strong { color: var(--text); }
+
+    @media (max-width: 640px) {
+      h1 { font-size: 2rem; }
+      .eta-row { flex-direction: column; }
+      .stop-name { font-size: 0.68rem; max-width: 72px; }
+      .stop-circle { width: 32px; height: 32px; font-size: 0.9rem; }
+      .route-progress, .route-line { top: 15px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1><i class="fa-solid fa-bus" style="font-size:2rem;"></i> UTS Bus Tracker</h1>
+    <p class="header-sub">UTS ↔ Lorong Wawasan 20 ↔ Unicity</p>
+    <a href="index.html" class="back-btn">
+      <i class="fa-solid fa-arrow-left"></i> Back to Home
+    </a>
+  </header>
+
+  <div class="clock-row">
+    <div class="live-badge"><div class="live-dot"></div> Simulated Live</div><br>
+    <div class="clock" id="clock">--:--:--</div>
+  </div>
+
+  <!-- STATUS BANNER -->
+  <div class="status-banner">
+    <div id="service-status-badge" class="service-status between">Loading…</div>
+    <div class="trip-label" id="trip-label">Checking schedule…</div>
+    <div class="trip-name" id="trip-name">—</div>
+
+    <!-- Route track -->
+    <div class="route-track" id="route-track">
+      <div class="route-line"></div>
+      <div class="route-progress" id="route-progress" style="width:0%"></div>
+      <div class="bus-icon-wrapper" id="bus-icon-wrapper" style="left:6%">
+        <div class="bus-emoji">🚌</div>
+      </div>
+
+      <div class="stop-node" id="node-0">
+        <div class="stop-circle" id="circle-0"><i class="fa-solid fa-graduation-cap"></i></div>
+        <div class="stop-name" id="name-0">UTS Campus</div>
+      </div>
+
+      <div class="stop-node" id="node-1">
+        <div class="stop-circle" id="circle-1"><i class="fa-solid fa-road"></i></div>
+        <div class="stop-name" id="name-1">Lor. Wawasan 20</div>
+      </div>
+
+      <div class="stop-node" id="node-2">
+        <div class="stop-circle" id="circle-2"><i class="fa-solid fa-store"></i></div>
+        <div class="stop-name" id="name-2">Unicity</div>
+      </div>
+    </div>
+
+    <!-- No service panel -->
+    <div id="no-service-panel">
+      <div class="big-icon"><i class="fa-solid fa-moon"></i></div>
+      <p>Bus service is not operating right now.</p>
+      <p>Next trip: <strong id="next-trip-label">—</strong></p>
+    </div>
+  </div>
+
+  <!-- ETA CARDS -->
+  <div class="eta-row" id="eta-row">
+    <div class="eta-card">
+      <div class="label">🚏 Next Stop</div>
+      <div class="value small" id="eta-next-stop">—</div>
+      <div class="sub" id="eta-sub">—</div>
+    </div>
+    <div class="eta-card">
+      <div class="label">⏱ ETA</div>
+      <div class="value" id="eta-minutes">—</div>
+      <div class="sub">minutes away</div>
+    </div>
+    <div class="eta-card">
+      <div class="label">🏁 Trip Ends</div>
+      <div class="value small" id="eta-end">—</div>
+      <div class="sub">at final stop</div>
+    </div>
+  </div>
+
+  <!-- SCHEDULE -->
+  <div class="schedule-card">
+    <div class="schedule-title"><i class="fa-solid fa-calendar-days"></i> Today's Schedule</div>
+    <table class="schedule-table">
+      <thead>
+        <tr>
+          <th>Departure</th>
+          <th>Route</th>
+          <th>Arrives</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="schedule-body"></tbody>
+    </table>
+  </div>
+
+  <div class="footer-note" id="last-updated">Simulating based on real UTS schedule • Updated just now</div>
+</div>
+
+<script>
+// ──────────────────────────────────────────────
+// DATA
+// ──────────────────────────────────────────────
+
+const STOPS = ["UTS Campus", "Lor. Wawasan 20", "Unicity"];
+
+// From the timetable screenshot: UTS Transportation slots
+// Each trip: departure time from UTS, direction (outbound = UTS→Unicity, inbound = Unicity→UTS)
+// Leg durations: UTS→Wawasan ~8min, Wawasan→Unicity ~7min (total ~15min)
+// The bus goes out then comes back within the 1-hour window.
+const TRIPS = [
+  { id:1, start:"07:00", end:"08:00", label:"Morning 1",
+    legs:[
+      { from:0, to:1, depTime:"07:00", arrTime:"07:08" },
+      { from:1, to:2, depTime:"07:08", arrTime:"07:15" },
+      { from:2, to:1, depTime:"07:20", arrTime:"07:28" },  // return
+      { from:1, to:0, depTime:"07:28", arrTime:"07:38" },
+      { from:0, to:1, depTime:"07:42", arrTime:"07:50" },  // 2nd run
+      { from:1, to:2, depTime:"07:50", arrTime:"07:58" },
+    ]
+  },
+  { id:2, start:"09:30", end:"10:30", label:"Mid-Morning",
+    legs:[
+      { from:0, to:1, depTime:"09:30", arrTime:"09:38" },
+      { from:1, to:2, depTime:"09:38", arrTime:"09:45" },
+      { from:2, to:1, depTime:"09:50", arrTime:"09:58" },
+      { from:1, to:0, depTime:"09:58", arrTime:"10:08" },
+      { from:0, to:1, depTime:"10:12", arrTime:"10:20" },
+      { from:1, to:2, depTime:"10:20", arrTime:"10:28" },
+    ]
+  },
+  { id:3, start:"12:00", end:"13:00", label:"Lunch",
+    legs:[
+      { from:0, to:1, depTime:"12:00", arrTime:"12:08" },
+      { from:1, to:2, depTime:"12:08", arrTime:"12:15" },
+      { from:2, to:1, depTime:"12:20", arrTime:"12:28" },
+      { from:1, to:0, depTime:"12:28", arrTime:"12:38" },
+      { from:0, to:1, depTime:"12:42", arrTime:"12:50" },
+      { from:1, to:2, depTime:"12:50", arrTime:"12:58" },
+    ]
+  },
+  { id:4, start:"14:30", end:"15:30", label:"Afternoon",
+    legs:[
+      { from:0, to:1, depTime:"14:30", arrTime:"14:38" },
+      { from:1, to:2, depTime:"14:38", arrTime:"14:45" },
+      { from:2, to:1, depTime:"14:50", arrTime:"14:58" },
+      { from:1, to:0, depTime:"14:58", arrTime:"15:08" },
+      { from:0, to:1, depTime:"15:12", arrTime:"15:20" },
+      { from:1, to:2, depTime:"15:20", arrTime:"15:28" },
+    ]
+  },
+  { id:5, start:"16:45", end:"17:45", label:"Evening",
+    legs:[
+      { from:0, to:1, depTime:"16:45", arrTime:"16:53" },
+      { from:1, to:2, depTime:"16:53", arrTime:"17:00" },
+      { from:2, to:1, depTime:"17:05", arrTime:"17:13" },
+      { from:1, to:0, depTime:"17:13", arrTime:"17:23" },
+      { from:0, to:1, depTime:"17:27", arrTime:"17:35" },
+      { from:1, to:2, depTime:"17:35", arrTime:"17:43" },
+    ]
+  },
+];
+
+// ──────────────────────────────────────────────
+// HELPERS
+// ──────────────────────────────────────────────
+
+function timeToMins(str) {
+  const [h, m] = str.split(':').map(Number);
+  return h * 60 + m;
+}
+
+function nowMins() {
+  const n = new Date();
+  return n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60;
+}
+
+function fmtTime(str) {
+  const [h, m] = str.split(':').map(Number);
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  return `${h % 12 || 12}:${m.toString().padStart(2,'0')} ${ampm}`;
+}
+
+function formatETA(mins) {
+  if (mins <= 0) return '0';
+  return Math.ceil(mins).toString();
+}
+
+// ──────────────────────────────────────────────
+// SIMULATION STATE
+// ──────────────────────────────────────────────
+// We use CURRENT REAL TIME to determine the state.
+// During a trip we also add a small random offset (±2 min) to simulate variance.
+
+let randomOffset = (Math.random() * 4 - 2); // ±2 min delay/early
+
+function getCurrentState() {
+  const now = nowMins();
+
+  // Find active trip
+  for (const trip of TRIPS) {
+    const tripStart = timeToMins(trip.start);
+    const tripEnd   = timeToMins(trip.end);
+
+    if (now >= tripStart && now <= tripEnd) {
+      // Find which leg we're in
+      for (let i = 0; i < trip.legs.length; i++) {
+        const leg = trip.legs[i];
+        const dep = timeToMins(leg.depTime) + randomOffset;
+        const arr = timeToMins(leg.arrTime) + randomOffset;
+
+        if (now >= dep && now < arr) {
+          // Currently travelling this leg
+          const progress = (now - dep) / (arr - dep);
+          return { state:'travelling', trip, leg, legIdx:i, progress, eta: arr - now };
+        }
+
+        // Between legs — bus is stopped at leg.from after this leg arrived
+        if (i < trip.legs.length - 1) {
+          const nextLeg = trip.legs[i + 1];
+          const nextDep = timeToMins(nextLeg.depTime) + randomOffset;
+          if (now >= arr && now < nextDep) {
+            return { state:'stopped', trip, leg, legIdx:i, atStop: leg.to, nextLeg, waitUntil: nextDep, now };
+          }
+        }
+      }
+
+      // After last leg but still within trip window
+      const lastLeg = trip.legs[trip.legs.length - 1];
+      return { state:'completed', trip, atStop: lastLeg.to };
+    }
+  }
+
+  // Not in any trip — find next one
+  const nextTrip = TRIPS.find(t => timeToMins(t.start) > now);
+  if (nextTrip) return { state:'waiting', nextTrip, minsUntil: timeToMins(nextTrip.start) - now };
+  return { state:'ended' };
+}
+
+// ──────────────────────────────────────────────
+// DOM UPDATES
+// ──────────────────────────────────────────────
+
+function setCircles(doneUpTo, activeIdx) {
+  for (let i = 0; i < 3; i++) {
+    const c = document.getElementById(`circle-${i}`);
+    const n = document.getElementById(`name-${i}`);
+    c.className = 'stop-circle';
+    n.className = 'stop-name';
+
+    if (i < activeIdx) { c.classList.add('done'); n.classList.add('done'); }
+    else if (i === activeIdx) { c.classList.add('active'); n.classList.add('active'); }
+    else { c.classList.add('next'); }
+  }
+}
+
+function setBusPosition(pct) {
+  // pct: 0=UTS, 50=Wawasan, 100=Unicity (and vice versa for return)
+  const wrapper = document.getElementById('bus-icon-wrapper');
+  // route line is from ~10% to ~90% of card width
+  const left = 8 + (pct / 100) * 76;
+  wrapper.style.left = left + '%';
+}
+
+function setProgress(pct) {
+  document.getElementById('route-progress').style.width = (pct * 0.76) + '%';
+}
+
+function showRoute(show) {
+  document.getElementById('route-track').style.display = show ? 'flex' : 'none';
+  document.getElementById('no-service-panel').style.display = show ? 'none' : 'block';
+  document.getElementById('eta-row').style.display = show ? 'flex' : 'none';
+}
+
+function render() {
+  const s = getCurrentState();
+  const badge = document.getElementById('service-status-badge');
+  const tripLabel = document.getElementById('trip-label');
+  const tripName = document.getElementById('trip-name');
+  const etaNextStop = document.getElementById('eta-next-stop');
+  const etaMinutes = document.getElementById('eta-minutes');
+  const etaSub = document.getElementById('eta-sub');
+  const etaEnd = document.getElementById('eta-end');
+
+  if (s.state === 'travelling') {
+    showRoute(true);
+    badge.className = 'service-status active'; badge.textContent = '🟢 Bus is Moving';
+    tripLabel.textContent = s.trip.label + ' Trip';
+    
+    const fromName = STOPS[s.leg.from];
+    const toName   = STOPS[s.leg.to];
+    tripName.textContent = fromName + ' → ' + toName;
+
+    // Progress along the full route (0→1→2 = 0%→50%→100%)
+    const fromPct = s.leg.from * 50;
+    const toPct   = s.leg.to   * 50;
+    const linePct = fromPct + (toPct - fromPct) * s.progress;
+    setProgress(Math.min(Math.max(linePct, 0), 100));
+    setBusPosition(Math.min(Math.max(linePct, 0), 100));
+    setCircles(s.leg.from, s.leg.to);
+
+    etaNextStop.textContent = toName;
+    etaNextStop.className = 'value small';
+    etaMinutes.textContent = formatETA(s.eta);
+    etaMinutes.className = 'value' + (s.eta < 3 ? ' green' : '');
+    etaSub.textContent = `Departing from ${fromName} at ${fmtTime(s.leg.depTime)}`;
+    
+    const lastLeg = s.trip.legs[s.trip.legs.length - 1];
+    etaEnd.textContent = fmtTime(lastLeg.arrTime);
+
+  } else if (s.state === 'stopped') {
+    showRoute(true);
+    badge.className = 'service-status between'; badge.textContent = '🟡 At Stop';
+    tripLabel.textContent = s.trip.label + ' Trip';
+    tripName.textContent = '📍 Waiting at ' + STOPS[s.atStop];
+
+    const atPct = s.atStop * 50;
+    setProgress(atPct);
+    setBusPosition(atPct);
+    setCircles(s.atStop, s.atStop);
+
+    const minsLeft = s.waitUntil - s.now;
+    etaNextStop.textContent = STOPS[s.nextLeg.to];
+    etaNextStop.className = 'value small';
+    etaMinutes.textContent = formatETA(minsLeft);
+    etaMinutes.className = 'value amber';
+    etaSub.textContent = `Departs towards ${STOPS[s.nextLeg.to]} at ${fmtTime(s.nextLeg.depTime)}`;
+
+    const lastLeg = s.trip.legs[s.trip.legs.length - 1];
+    etaEnd.textContent = fmtTime(lastLeg.arrTime);
+
+  } else if (s.state === 'completed') {
+    showRoute(true);
+    badge.className = 'service-status between'; badge.textContent = '✅ Trip Completed';
+    tripLabel.textContent = s.trip.label + ' Trip';
+    tripName.textContent = 'Arrived at ' + STOPS[s.atStop];
+    setProgress(s.atStop * 50);
+    setBusPosition(s.atStop * 50);
+    setCircles(s.atStop, s.atStop);
+    etaNextStop.textContent = '—';
+    etaMinutes.textContent = '✓';
+    etaMinutes.className = 'value green';
+    etaSub.textContent = 'Trip finished';
+    etaEnd.textContent = s.trip.end;
+
+  } else if (s.state === 'waiting') {
+    showRoute(false);
+    badge.className = 'service-status between'; badge.textContent = '🟡 Service Not Started';
+    tripLabel.textContent = 'Next scheduled trip';
+    tripName.textContent = s.nextTrip.label + ' — ' + fmtTime(s.nextTrip.start);
+    document.getElementById('next-trip-label').textContent =
+      s.nextTrip.label + ' trip at ' + fmtTime(s.nextTrip.start) + ' (' + Math.ceil(s.minsUntil) + ' min away)';
+
+  } else {
+    showRoute(false);
+    badge.className = 'service-status ended'; badge.textContent = '⚫ Service Ended';
+    tripLabel.textContent = 'No more trips today';
+    tripName.textContent = 'See you tomorrow 🌙';
+    document.getElementById('next-trip-label').textContent = 'Tomorrow at 7:00 AM';
+  }
+
+  // Schedule table
+  renderSchedule(s);
+}
+
+function renderSchedule(s) {
+  const now = nowMins();
+  const tbody = document.getElementById('schedule-body');
+  tbody.innerHTML = '';
+
+  TRIPS.forEach(trip => {
+    const start = timeToMins(trip.start);
+    const end   = timeToMins(trip.end);
+    const tr = document.createElement('tr');
+
+    let statusHTML = '';
+    let rowClass = '';
+
+    if (now > end) {
+      rowClass = 'past-trip';
+      statusHTML = '<span style="color:#94a3b8">Done</span>';
+    } else if (now >= start && now <= end) {
+      rowClass = 'current-trip';
+      statusHTML = '<span class="trip-badge now">🟢 Now</span>';
+    } else if (!tbody.querySelector('.next-trip') && now < start) {
+      rowClass = 'next-trip';
+      const minsAway = Math.ceil(start - now);
+      statusHTML = `<span class="trip-badge next">⏳ ${minsAway} min</span>`;
+    } else {
+      statusHTML = '<span style="color:#94a3b8">Scheduled</span>';
+    }
+
+    tr.className = rowClass;
+    tr.innerHTML = `
+      <td><strong>${fmtTime(trip.start)}</strong></td>
+      <td>UTS ↔ Lor. Wawasan 20 ↔ Unicity</td>
+      <td>${fmtTime(trip.end)}</td>
+      <td>${statusHTML}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// ──────────────────────────────────────────────
+// CLOCK
+// ──────────────────────────────────────────────
+
+function updateClock() {
+  const now = new Date();
+  const h = now.getHours().toString().padStart(2,'0');
+  const m = now.getMinutes().toString().padStart(2,'0');
+  const s = now.getSeconds().toString().padStart(2,'0');
+  document.getElementById('clock').textContent = `${h}:${m}:${s}`;
+}
+
+// ──────────────────────────────────────────────
+// INIT
+// ──────────────────────────────────────────────
+
+setInterval(() => {
+  updateClock();
+  render();
+  document.getElementById('last-updated').textContent =
+    'Simulated based on real UTS schedule • Updated ' + new Date().toLocaleTimeString();
+}, 1000);
+
+updateClock();
+render();
+</script>
+</body>
+</html>

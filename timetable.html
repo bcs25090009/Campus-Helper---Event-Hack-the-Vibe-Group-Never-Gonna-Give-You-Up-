@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Timetable – Campus Helper</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+:root {
+  --bg: #0f1117;
+  --surface: #181c27;
+  --surface2: #1e2436;
+  --surface3: #252c40;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #e8eaf0;
+  --text2: #8b92a8;
+  --text3: #545d78;
+  --accent: #6c63ff;
+  --accent2: #a78bfa;
+  --radius: 12px;
+  --cell-h: 60px; /* height per hour */
+  --header-h: 56px;
+  --time-w: 64px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ── TOP NAV ── */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;height:56px;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:100;
+  gap:12px;
+}
+
+.topbar-left{display:flex;align-items:center;gap:12px;}
+
+.back-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 14px;border-radius:8px;background:var(--surface2);
+  color:var(--text2);font-size:.85rem;font-weight:600;
+  text-decoration:none;border:1px solid var(--border2);
+  transition:all .2s;
+}
+.back-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent);}
+
+.app-title{
+  font-size:1rem;font-weight:700;color:var(--text);
+  display:flex;align-items:center;gap:8px;
+}
+.app-title span{
+  background:linear-gradient(135deg,#6c63ff,#a78bfa);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+
+.topbar-center{
+  display:flex;align-items:center;gap:8px;
+}
+
+.nav-btn{
+  width:32px;height:32px;border-radius:8px;background:var(--surface2);
+  border:1px solid var(--border2);color:var(--text2);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:.85rem;transition:all .2s;
+}
+.nav-btn:hover{background:var(--surface3);color:var(--text);}
+
+.week-label{
+  font-size:.95rem;font-weight:700;color:var(--text);min-width:180px;text-align:center;
+}
+
+.topbar-right{display:flex;align-items:center;gap:8px;}
+
+.pill-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 14px;border-radius:8px;
+  font-size:.82rem;font-weight:600;cursor:pointer;
+  border:1px solid var(--border2);transition:all .2s;
+  background:var(--surface2);color:var(--text2);
+}
+.pill-btn:hover{background:var(--surface3);color:var(--text);}
+.pill-btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+.pill-btn.primary:hover{background:#5a52d5;}
+
+/* ── STATS ROW ── */
+.stats-bar{
+  display:flex;gap:12px;padding:12px 20px;
+  background:var(--surface);border-bottom:1px solid var(--border);
+  overflow-x:auto;
+}
+
+.stat{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 14px;border-radius:8px;
+  background:var(--surface2);border:1px solid var(--border);
+  white-space:nowrap;flex-shrink:0;
+}
+
+.stat-icon{font-size:1rem;}
+.stat-val{font-size:.95rem;font-weight:700;color:var(--text);}
+.stat-lbl{font-size:.75rem;color:var(--text2);}
+
+/* ── TODAY HIGHLIGHT ── */
+.today-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  background:linear-gradient(135deg,#6c63ff22,#a78bfa22);
+  border:1px solid #6c63ff44;
+  color:var(--accent2);font-size:.75rem;font-weight:700;
+  padding:3px 10px;border-radius:999px;margin-left:8px;
+}
+
+/* ── CALENDAR GRID ── */
+.calendar-wrapper{
+  display:flex;height:calc(100vh - 56px - 57px);overflow:hidden;
+}
+
+.sidebar{
+  width:200px;flex-shrink:0;
+  background:var(--surface);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  overflow-y:auto;
+}
+
+.mini-month{padding:16px 14px;}
+.mini-month-title{
+  font-size:.82rem;font-weight:700;color:var(--text);
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:10px;
+}
+.mini-month-title button{
+  background:none;border:none;color:var(--text2);cursor:pointer;font-size:.8rem;
+  padding:2px 6px;border-radius:4px;
+}
+.mini-month-title button:hover{background:var(--surface2);}
+
+.mini-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;}
+.mini-grid .day-header{font-size:.65rem;color:var(--text3);font-weight:600;padding:2px 0;}
+.mini-grid .mday{
+  font-size:.75rem;padding:4px 2px;border-radius:6px;cursor:pointer;
+  color:var(--text2);transition:all .15s;
+}
+.mini-grid .mday:hover{background:var(--surface2);color:var(--text);}
+.mini-grid .mday.today{background:var(--accent);color:#fff;font-weight:700;}
+.mini-grid .mday.other-month{color:var(--text3);}
+.mini-grid .mday.selected{outline:2px solid var(--accent);}
+
+.sidebar-section{
+  padding:12px 14px;border-top:1px solid var(--border);
+}
+.sidebar-section-title{
+  font-size:.72rem;font-weight:700;color:var(--text3);
+  text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;
+}
+
+.legend-item{
+  display:flex;align-items:center;gap:8px;
+  padding:5px 0;font-size:.8rem;color:var(--text2);cursor:pointer;
+}
+.legend-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
+.legend-item.hidden .legend-dot{opacity:.3;}
+.legend-item.hidden span{text-decoration:line-through;opacity:.5;}
+
+/* ── MAIN CALENDAR ── */
+.calendar-main{
+  flex:1;overflow:auto;position:relative;
+}
+
+.cal-header{
+  display:grid;
+  position:sticky;top:0;z-index:50;
+  background:var(--surface);
+  border-bottom:1px solid var(--border2);
+}
+
+.cal-header-row{
+  display:flex;
+}
+
+.time-gutter-head{
+  width:var(--time-w);flex-shrink:0;
+  border-right:1px solid var(--border);
+}
+
+.day-head{
+  flex:1;text-align:center;padding:10px 4px;
+  border-right:1px solid var(--border);
+  font-size:.82rem;
+}
+
+.day-head .dow{font-weight:700;color:var(--text2);text-transform:uppercase;font-size:.7rem;letter-spacing:.5px;}
+.day-head .date-num{
+  font-size:1.4rem;font-weight:800;color:var(--text);margin-top:2px;
+  width:36px;height:36px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  margin:4px auto 0;
+}
+.day-head.today .date-num{background:var(--accent);color:#fff;}
+.day-head.today .dow{color:var(--accent2);}
+
+/* ── GRID BODY ── */
+.grid-body{
+  display:flex;
+  position:relative;
+  min-height:900px; /* 7am–10pm = 15h * 60px */
+}
+
+.time-gutter{
+  width:var(--time-w);flex-shrink:0;
+  border-right:1px solid var(--border);
+  position:relative;
+}
+
+.time-label{
+  position:absolute;right:8px;
+  font-size:.7rem;color:var(--text3);
+  font-family:'DM Mono',monospace;
+  transform:translateY(-50%);
+}
+
+.days-grid{
+  flex:1;display:grid;
+  grid-template-columns:repeat(5,1fr);
+  position:relative;
+}
+
+.day-col{
+  border-right:1px solid var(--border);
+  position:relative;
+}
+.day-col:last-child{border-right:none;}
+
+.hour-line{
+  position:absolute;left:0;right:0;
+  border-top:1px solid var(--border);
+  pointer-events:none;
+}
+
+.half-line{
+  position:absolute;left:0;right:0;
+  border-top:1px dashed rgba(255,255,255,.03);
+  pointer-events:none;
+}
+
+/* ── NOW LINE ── */
+.now-line{
+  position:absolute;left:0;right:0;
+  height:2px;background:#ef4444;
+  z-index:10;pointer-events:none;
+}
+.now-line::before{
+  content:'';position:absolute;left:-4px;top:-4px;
+  width:10px;height:10px;border-radius:50%;background:#ef4444;
+}
+
+/* ── EVENTS ── */
+.event{
+  position:absolute;
+  border-radius:8px;
+  padding:5px 8px;
+  overflow:hidden;
+  cursor:pointer;
+  transition:all .15s;
+  border-left:3px solid transparent;
+  left:2px;right:2px;
+  z-index:5;
+}
+.event:hover{transform:scale(1.02);z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.4);}
+
+.event-title{
+  font-size:.75rem;font-weight:700;
+  line-height:1.3;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;
+}
+.event-time{font-size:.65rem;opacity:.8;margin-top:1px;font-family:'DM Mono',monospace;}
+.event-room{font-size:.65rem;opacity:.7;margin-top:1px;}
+
+.clash-badge{
+  position:absolute;top:4px;right:4px;
+  background:#ef4444;color:#fff;
+  font-size:.6rem;font-weight:800;
+  padding:1px 5px;border-radius:4px;
+}
+
+/* ── BUS background stripe — ultra-subtle, no text, sits below all events ── */
+.bus-stripe{
+  position:absolute;
+  left:0;right:0;width:100%;
+  background:rgba(245,158,11,0.06);
+  border-top:1px dashed rgba(245,158,11,0.18);
+  border-bottom:1px dashed rgba(245,158,11,0.18);
+  z-index:1;
+  pointer-events:none; /* don't block clicks on classes */
+  border-radius:0;
+}
+
+/* ── MODAL ── */
+.overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.65);backdrop-filter:blur(8px);
+  z-index:1000;align-items:center;justify-content:center;
+  padding:16px;
+}
+.overlay.open{display:flex;}
+
+.modal{
+  background:var(--surface);border-radius:16px;
+  border:1px solid var(--border2);
+  box-shadow:0 32px 80px rgba(0,0,0,.6);
+  width:100%;max-width:480px;
+  padding:28px;
+  animation:modalIn .25s ease;
+  max-height:90vh;overflow-y:auto;
+}
+
+@keyframes modalIn{
+  from{transform:translateY(20px) scale(.97);opacity:0;}
+  to{transform:translateY(0) scale(1);opacity:1;}
+}
+
+.modal-header{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:20px;
+}
+.modal-header h2{font-size:1.2rem;font-weight:800;color:var(--text);}
+
+.close-btn{
+  width:30px;height:30px;border-radius:8px;background:var(--surface2);
+  border:1px solid var(--border2);color:var(--text2);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:.85rem;transition:all .15s;
+}
+.close-btn:hover{background:#ef4444;color:#fff;border-color:#ef4444;}
+
+.form-group{margin-bottom:16px;}
+.form-label{
+  display:block;font-size:.78rem;font-weight:700;
+  color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;
+}
+.form-input{
+  width:100%;padding:10px 12px;
+  background:var(--surface2);border:1px solid var(--border2);
+  border-radius:8px;color:var(--text);
+  font-size:.9rem;font-family:'DM Sans',sans-serif;
+  outline:none;transition:border .2s;
+}
+.form-input:focus{border-color:var(--accent);}
+.form-input option{background:var(--surface2);}
+
+.form-row{display:flex;gap:12px;}
+.form-row .form-group{flex:1;}
+
+.color-picker{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;}
+.color-swatch{
+  width:28px;height:28px;border-radius:7px;cursor:pointer;
+  border:2px solid transparent;transition:all .15s;
+}
+.color-swatch.active{border-color:#fff;transform:scale(1.15);}
+
+.modal-actions{display:flex;gap:10px;margin-top:20px;justify-content:flex-end;}
+
+.btn{
+  padding:9px 20px;border-radius:8px;font-size:.85rem;font-weight:700;
+  cursor:pointer;border:none;transition:all .2s;
+  font-family:'DM Sans',sans-serif;
+}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover{background:#5a52d5;}
+.btn-danger{background:#ef4444;color:#fff;}
+.btn-danger:hover{background:#dc2626;}
+.btn-ghost{background:var(--surface2);color:var(--text2);border:1px solid var(--border2);}
+.btn-ghost:hover{background:var(--surface3);color:var(--text);}
+
+/* ── EVENT DETAIL MODAL ── */
+.detail-color-bar{
+  height:5px;border-radius:4px;margin-bottom:20px;
+}
+.detail-row{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:10px 0;border-bottom:1px solid var(--border);
+}
+.detail-row:last-child{border:none;}
+.detail-icon{color:var(--text2);font-size:.9rem;margin-top:2px;width:18px;text-align:center;}
+.detail-label{font-size:.72rem;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.4px;}
+.detail-value{font-size:.95rem;color:var(--text);font-weight:600;margin-top:1px;}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:24px;left:50%;
+  transform:translateX(-50%) translateY(80px);
+  background:#1e2436;border:1px solid var(--border2);
+  color:var(--text);padding:12px 24px;
+  border-radius:999px;font-size:.88rem;font-weight:600;
+  z-index:9999;transition:transform .35s ease;
+  display:flex;align-items:center;gap:8px;
+  box-shadow:0 8px 30px rgba(0,0,0,.4);
+}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* ── CLASH PANEL ── */
+.clash-panel{
+  background:#ef444415;border:1px solid #ef444440;
+  border-radius:10px;padding:14px 16px;margin-bottom:20px;
+  display:none;
+}
+.clash-panel.visible{display:block;}
+.clash-panel-title{
+  font-size:.8rem;font-weight:700;color:#ef4444;
+  margin-bottom:8px;display:flex;align-items:center;gap:6px;
+}
+.clash-item{font-size:.8rem;color:var(--text2);padding:3px 0;}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:3px;}
+
+/* ── VIEW TOGGLE ── */
+.view-toggle{display:flex;background:var(--surface2);border-radius:8px;padding:2px;border:1px solid var(--border);}
+.view-btn{
+  padding:5px 12px;border-radius:6px;font-size:.78rem;font-weight:600;
+  cursor:pointer;border:none;color:var(--text2);background:transparent;
+  font-family:'DM Sans',sans-serif;transition:all .15s;
+}
+.view-btn.active{background:var(--accent);color:#fff;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .sidebar{display:none;}
+  :root{--time-w:48px;--cell-h:50px;}
+  .stats-bar{padding:10px 12px;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <a href="index.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i> Home</a>
+    <div class="app-title"><i class="fa-solid fa-calendar-days" style="color:#6c63ff"></i> <span>Timetable</span></div>
+  </div>
+  <div class="topbar-center">
+    <button class="nav-btn" id="prevWeek"><i class="fa-solid fa-chevron-left"></i></button>
+    <div class="week-label" id="weekLabel">—</div>
+    <button class="nav-btn" id="nextWeek"><i class="fa-solid fa-chevron-right"></i></button>
+    <button class="nav-btn" id="todayBtn" title="Go to today" style="font-size:.7rem;font-weight:700;color:var(--accent2);width:auto;padding:0 10px;">Today</button>
+  </div>
+  <div class="topbar-right">
+    <div class="view-toggle">
+      <button class="view-btn active" id="vWeek">Week</button>
+      <button class="view-btn" id="vDay">Day</button>
+    </div>
+    <button class="pill-btn primary" id="addEventBtn"><i class="fa-solid fa-plus"></i> Add Class</button>
+  </div>
+</div>
+
+<!-- STATS BAR -->
+<div class="stats-bar" id="statsBar"></div>
+
+<!-- MAIN -->
+<div class="calendar-wrapper">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="mini-month" id="miniMonth"></div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Subjects</div>
+      <div id="legend"></div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Quick Info</div>
+      <div style="font-size:.78rem;color:var(--text2);line-height:1.8;">
+        <div>📍 UTS Sibu Campus</div>
+        <div>🏫 Semester 2 2026</div>
+        <div id="clash-count-side" style="color:#ef4444;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALENDAR MAIN -->
+  <div class="calendar-main" id="calMain">
+    <div class="cal-header">
+      <div class="cal-header-row" id="calHeaderRow"></div>
+    </div>
+    <div class="grid-body" id="gridBody"></div>
+  </div>
+</div>
+
+<!-- ── ADD/EDIT MODAL ── -->
+<div class="overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">Add New Class</h2>
+      <button class="close-btn" onclick="closeModal('addModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div class="clash-panel" id="clashWarning">
+      <div class="clash-panel-title"><i class="fa-solid fa-triangle-exclamation"></i> Schedule Clash Detected</div>
+      <div id="clashList"></div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Subject Name *</label>
+      <input class="form-input" id="f-name" placeholder="e.g. Data Structures and Algorithms"/>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Short Code</label>
+        <input class="form-input" id="f-code" placeholder="e.g. DSA"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Room / Venue</label>
+        <input class="form-input" id="f-room" placeholder="e.g. Lecture Hall B"/>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Day *</label>
+        <select class="form-input" id="f-day">
+          <option value="0">Monday</option>
+          <option value="1">Tuesday</option>
+          <option value="2">Wednesday</option>
+          <option value="3">Thursday</option>
+          <option value="4">Friday</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Type</label>
+        <select class="form-input" id="f-type">
+          <option value="lecture">Lecture</option>
+          <option value="lab">Lab</option>
+          <option value="tutorial">Tutorial</option>
+          <option value="exam">Exam</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Start Time *</label>
+        <input class="form-input" type="time" id="f-start" value="08:00"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">End Time *</label>
+        <input class="form-input" type="time" id="f-end" value="10:00"/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Lecturer</label>
+      <input class="form-input" id="f-lecturer" placeholder="e.g. Dr. Ahmad"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notes</label>
+      <input class="form-input" id="f-notes" placeholder="Optional notes…"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Color</label>
+      <div class="color-picker" id="colorPicker"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="deleteEventBtn" style="display:none;margin-right:auto;" onclick="deleteCurrentEvent()"><i class="fa-solid fa-trash"></i> Delete</button>
+      <button class="btn btn-ghost" onclick="closeModal('addModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEvent()"><i class="fa-solid fa-check"></i> Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── DETAIL MODAL ── -->
+<div class="overlay" id="detailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="det-title">—</h2>
+      <button class="close-btn" onclick="closeModal('detailModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="detail-color-bar" id="det-bar"></div>
+    <div class="detail-row">
+      <div class="detail-icon"><i class="fa-solid fa-clock"></i></div>
+      <div class="detail-content">
+        <div class="detail-label">Time</div>
+        <div class="detail-value" id="det-time">—</div>
+      </div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-icon"><i class="fa-solid fa-calendar-day"></i></div>
+      <div class="detail-content">
+        <div class="detail-label">Day</div>
+        <div class="detail-value" id="det-day">—</div>
+      </div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-icon"><i class="fa-solid fa-location-dot"></i></div>
+      <div class="detail-content">
+        <div class="detail-label">Venue</div>
+        <div class="detail-value" id="det-room">—</div>
+      </div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-icon"><i class="fa-solid fa-tag"></i></div>
+      <div class="detail-content">
+        <div class="detail-label">Type</div>
+        <div class="detail-value" id="det-type">—</div>
+      </div>
+    </div>
+    <div class="detail-row" id="det-lecturer-row">
+      <div class="detail-icon"><i class="fa-solid fa-chalkboard-user"></i></div>
+      <div class="detail-content">
+        <div class="detail-label">Lecturer</div>
+        <div class="detail-value" id="det-lecturer">—</div>
+      </div>
+    </div>
+    <div class="detail-row" id="det-notes-row">
+      <div class="detail-icon"><i class="fa-solid fa-note-sticky"></i></div>
+      <div class="detail-content">
+        <div class="detail-label">Notes</div>
+        <div class="detail-value" id="det-notes">—</div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('detailModal')">Close</button>
+      <button class="btn btn-primary" id="det-edit-btn"><i class="fa-solid fa-pen"></i> Edit</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><i class="fa-solid fa-circle-check"></i><span id="toast-msg"></span></div>
+
+<script>
+// ──────────────────────────────────────────────────────────────
+// CONFIG
+// ──────────────────────────────────────────────────────────────
+const COLORS = [
+  '#6c63ff','#a78bfa','#ec4899','#ef4444',
+  '#f59e0b','#10b981','#06b6d4','#3b82f6',
+  '#8b5cf6','#14b8a6','#f97316','#84cc16'
+];
+
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday'];
+const DAY_SHORT = ['Mon','Tue','Wed','Thu','Fri'];
+const HOUR_START = 7;   // 7 AM
+const HOUR_END   = 22;  // 10 PM
+const TOTAL_HOURS = HOUR_END - HOUR_START;
+
+const CELL_H = 60; // px per hour — must match CSS
+
+// ──────────────────────────────────────────────────────────────
+// INITIAL DATA — from screenshot
+// ──────────────────────────────────────────────────────────────
+const DEFAULT_EVENTS = [
+  // MON
+  { id:'e1',  name:'Data Structure & Algorithms', code:'DSA',    day:0, start:'11:00', end:'13:00', room:'Lecturer Theater B', type:'lecture', color:'#10b981', lecturer:'', notes:'' },
+  { id:'e2',  name:'OOP (CSS 3133)',              code:'OOP',    day:0, start:'10:00', end:'12:00', room:'Lab 4 – Ground Floor', type:'lab',    color:'#6c63ff', lecturer:'', notes:'Ground floor – accessible' },
+  // TUE
+  { id:'e8',  name:'OOP (CSS 3133)',              code:'OOP',    day:1, start:'08:00', end:'10:00', room:'SBE Computer Lab',   type:'lab',      color:'#6c63ff', lecturer:'', notes:'' },
+  { id:'e9',  name:'Calculus',                    code:'CALC',   day:1, start:'11:00', end:'13:00', room:'Lecturer Theater B', type:'lecture',  color:'#ec4899', lecturer:'', notes:'' },
+  { id:'e10', name:'Data Structure & Algorithms', code:'DSA',    day:1, start:'12:00', end:'14:00', room:'R711',               type:'lecture',  color:'#10b981', lecturer:'', notes:'' },
+  { id:'e11', name:'Project Meeting',             code:'PROJ',   day:1, start:'14:00', end:'16:00', room:'—',                  type:'other',    color:'#84cc16', lecturer:'', notes:'' },
+  // WED
+  { id:'e17', name:'OOP (CSS 3133)',              code:'OOP',    day:2, start:'08:00', end:'10:00', room:'SBE Computer Lab',   type:'lab',      color:'#6c63ff', lecturer:'', notes:'' },
+  { id:'e18', name:'OOP (CSS 3133)',              code:'OOP',    day:2, start:'11:00', end:'13:00', room:'Lab 4 – Ground Floor',type:'lab',     color:'#6c63ff', lecturer:'', notes:'Ground floor' },
+  { id:'e19', name:'Calculus',                    code:'CALC',   day:2, start:'13:00', end:'15:00', room:'R702',               type:'lecture',  color:'#ec4899', lecturer:'', notes:'' },
+  { id:'e20', name:'Operating Systems',           code:'OS',     day:2, start:'11:00', end:'13:00', room:'Lecturer Theater C', type:'lecture',  color:'#3b82f6', lecturer:'', notes:'' },
+  { id:'e21', name:'Human Computer Interaction',  code:'HCI',    day:2, start:'15:00', end:'17:00', room:'R702',               type:'lecture',  color:'#14b8a6', lecturer:'', notes:'' },
+  { id:'e22', name:'Database Dev & Applications', code:'DB',     day:2, start:'17:00', end:'19:00', room:'Lecturer Theater B', type:'lecture',  color:'#f97316', lecturer:'', notes:'' },
+  // THU
+  { id:'e28', name:'Operating Systems',           code:'OS',     day:3, start:'11:00', end:'13:00', room:'Lecturer Theater C', type:'lecture',  color:'#3b82f6', lecturer:'', notes:'' },
+  { id:'e29', name:'Database Dev & Applications', code:'DB',     day:3, start:'13:00', end:'15:00', room:'Computer Laboratory 3',type:'lecture', color:'#f97316',lecturer:'', notes:'' },
+  { id:'e30', name:'Group Study',                 code:'STUDY',  day:3, start:'14:00', end:'16:00', room:'Library – Ground Floor',type:'other', color:'#84cc16', lecturer:'', notes:'Ground floor – accessible' },
+  // FRI
+  { id:'e36', name:'Calculus',                    code:'CALC',   day:4, start:'08:00', end:'10:00', room:'Lecturer Theater B', type:'lecture',  color:'#ec4899', lecturer:'', notes:'' },
+  { id:'e37', name:'Operating Systems',           code:'OS',     day:4, start:'10:00', end:'12:00', room:'R804-R806',          type:'lecture',  color:'#3b82f6', lecturer:'', notes:'' },
+  { id:'e38', name:'Human Computer Interaction',  code:'HCI',    day:4, start:'16:30', end:'18:30', room:'Lecturer Theater',   type:'lecture',  color:'#14b8a6', lecturer:'', notes:'' },
+  { id:'e39', name:'Indoor Games Club',           code:'CLUB',   day:4, start:'12:00', end:'14:00', room:'R801-R803',          type:'other',    color:'#8b5cf6', lecturer:'', notes:'' },
+];
+
+// ── BUS SLOTS: shared across ALL weekdays (Mon–Fri), rendered as background stripes ──
+const BUS_SLOTS = [
+  { id:'bus1', start:'07:00', end:'08:00' },
+  { id:'bus2', start:'09:30', end:'10:30' },
+  { id:'bus3', start:'12:00', end:'13:00' },
+  { id:'bus4', start:'14:30', end:'15:30' },
+  { id:'bus5', start:'16:45', end:'17:45' },
+];
+
+// ──────────────────────────────────────────────────────────────
+// STATE
+// ──────────────────────────────────────────────────────────────
+let events = JSON.parse(localStorage.getItem('uts_events') || 'null') || DEFAULT_EVENTS;
+let currentWeekStart = getWeekStart(new Date());
+let editingId = null;
+let selectedColor = COLORS[0];
+let hiddenCategories = new Set(JSON.parse(localStorage.getItem('uts_hidden') || '[]'));
+let viewMode = 'week'; // 'week' | 'day'
+let viewDay = new Date().getDay() === 0 ? 0 : new Date().getDay() - 1; // 0-4
+
+function saveEvents() { localStorage.setItem('uts_events', JSON.stringify(events)); }
+function saveHidden() { localStorage.setItem('uts_hidden', JSON.stringify([...hiddenCategories])); }
+
+// ──────────────────────────────────────────────────────────────
+// UTILITIES
+// ──────────────────────────────────────────────────────────────
+function getWeekStart(d) {
+  const day = d.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  const mon = new Date(d);
+  mon.setDate(d.getDate() + diff);
+  mon.setHours(0,0,0,0);
+  return mon;
+}
+
+function timeToMins(t) {
+  const [h,m] = t.split(':').map(Number);
+  return h * 60 + m;
+}
+
+function timeToY(t) {
+  const mins = timeToMins(t) - HOUR_START * 60;
+  return (mins / 60) * CELL_H;
+}
+
+function durationH(start, end) {
+  return (timeToMins(end) - timeToMins(start)) / 60;
+}
+
+function fmt12(t) {
+  const [h,m] = t.split(':').map(Number);
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  return `${h%12||12}:${m.toString().padStart(2,'0')} ${ampm}`;
+}
+
+function genId() { return 'e' + Date.now() + Math.random().toString(36).slice(2,6); }
+
+function getWeekDates(weekStart) {
+  return Array.from({length:5}, (_,i) => {
+    const d = new Date(weekStart);
+    d.setDate(weekStart.getDate() + i);
+    return d;
+  });
+}
+
+// ──────────────────────────────────────────────────────────────
+// CLASH DETECTION
+// ──────────────────────────────────────────────────────────────
+function getClashes() {
+  // BUS is a fixed background schedule — never counts as a clash
+  const visible = events.filter(e => !hiddenCategories.has(e.code) && e.code !== 'BUS');
+  const clashes = [];
+  for (let i = 0; i < visible.length; i++) {
+    for (let j = i+1; j < visible.length; j++) {
+      const a = visible[i], b = visible[j];
+      if (a.day !== b.day) continue;
+      const as = timeToMins(a.start), ae = timeToMins(a.end);
+      const bs = timeToMins(b.start), be = timeToMins(b.end);
+      if (as < be && ae > bs) {
+        clashes.push({a, b});
+      }
+    }
+  }
+  return clashes;
+}
+
+function isClashing(ev) {
+  const clashes = getClashes();
+  return clashes.some(c => c.a.id === ev.id || c.b.id === ev.id);
+}
+
+// ──────────────────────────────────────────────────────────────
+// LAYOUT: side-by-side columns for overlapping events
+// BUS events are background-only and never join the class columns
+// ──────────────────────────────────────────────────────────────
+function layoutDay(dayEvents) {
+  // All events passed here are already non-BUS (BUS_SLOTS handled separately)
+  const sorted = [...dayEvents].sort((a,b) => timeToMins(a.start) - timeToMins(b.start));
+  const columns = [];
+  const eventCols = new Map();
+
+  sorted.forEach(ev => {
+    let placed = false;
+    for (let c = 0; c < columns.length; c++) {
+      const last = columns[c][columns[c].length-1];
+      if (timeToMins(last.end) <= timeToMins(ev.start)) {
+        columns[c].push(ev);
+        eventCols.set(ev.id, c);
+        placed = true;
+        break;
+      }
+    }
+    if (!placed) {
+      columns.push([ev]);
+      eventCols.set(ev.id, columns.length - 1);
+    }
+  });
+
+  return { columns: Math.max(columns.length, 1), eventCols };
+}
+
+// ──────────────────────────────────────────────────────────────
+// RENDER
+// ──────────────────────────────────────────────────────────────
+function render() {
+  renderHeader();
+  renderGrid();
+  renderStats();
+  renderLegend();
+  renderMiniMonth();
+}
+
+function renderHeader() {
+  const dates = getWeekDates(currentWeekStart);
+  const today = new Date(); today.setHours(0,0,0,0);
+
+  // Week label
+  const opts = { month:'short', day:'numeric' };
+  const last = dates[4];
+  document.getElementById('weekLabel').innerHTML =
+    `${dates[0].toLocaleDateString('en-MY',opts)} – ${last.toLocaleDateString('en-MY',{...opts,year:'numeric'})}`;
+
+  // Header row
+  const row = document.getElementById('calHeaderRow');
+  const daysToShow = viewMode === 'week' ? dates : [dates[viewDay]];
+
+  let html = `<div class="time-gutter-head"></div>`;
+  daysToShow.forEach((d, i) => {
+    const idx = viewMode === 'week' ? i : viewDay;
+    const isToday = d.getTime() === today.getTime();
+    const hasBadge = isToday ? `<span class="today-badge"><i class="fa-solid fa-circle" style="font-size:.5rem"></i> today</span>` : '';
+    html += `<div class="day-head ${isToday?'today':''}" style="flex:${viewMode==='day'?'none;width:calc(100% - var(--time-w))':'1'}">
+      <div class="dow">${DAY_SHORT[idx]}${hasBadge}</div>
+      <div class="date-num">${d.getDate()}</div>
+    </div>`;
+  });
+  row.innerHTML = html;
+}
+
+function renderGrid() {
+  const dates = getWeekDates(currentWeekStart);
+  const today = new Date(); today.setHours(0,0,0,0);
+  const clashSet = new Set(getClashes().flatMap(c=>[c.a.id,c.b.id]));
+  const daysToShow = viewMode === 'week' ? [0,1,2,3,4] : [viewDay];
+
+  const body = document.getElementById('gridBody');
+  let html = `<div class="time-gutter">`;
+
+  for (let h = HOUR_START; h <= HOUR_END; h++) {
+    const top = (h - HOUR_START) * CELL_H;
+    html += `<div class="time-label" style="top:${top}px">${h > 12 ? h-12 : h}${h>=12?'PM':'AM'}</div>`;
+  }
+  html += `</div>`;
+
+  html += `<div class="days-grid" style="grid-template-columns:repeat(${daysToShow.length},1fr)">`;
+
+  daysToShow.forEach(dayIdx => {
+    const dayEvts = events.filter(e => e.day === dayIdx && !hiddenCategories.has(e.code));
+    const { columns: numCols, eventCols } = layoutDay(dayEvts);
+    const d = dates[dayIdx];
+    const isToday = d.getTime() === today.getTime();
+
+    html += `<div class="day-col" style="${isToday ? 'background:rgba(108,99,255,.04)' : ''}">`;
+
+    // Hour lines
+    for (let h = HOUR_START; h <= HOUR_END; h++) {
+      const top = (h - HOUR_START) * CELL_H;
+      html += `<div class="hour-line" style="top:${top}px"></div>`;
+      if (h < HOUR_END) {
+        html += `<div class="half-line" style="top:${top + CELL_H/2}px"></div>`;
+      }
+    }
+
+    // Now line
+    if (isToday) {
+      const now = new Date();
+      const nowMins = now.getHours()*60 + now.getMinutes() - HOUR_START*60;
+      if (nowMins >= 0 && nowMins <= TOTAL_HOURS*60) {
+        const nowTop = (nowMins/60)*CELL_H;
+        html += `<div class="now-line" style="top:${nowTop}px"></div>`;
+      }
+    }
+
+    // ── BUS: shared fixed stripes — one set drawn per column from BUS_SLOTS ──
+    if (!hiddenCategories.has('BUS')) {
+      BUS_SLOTS.forEach(slot => {
+        const top    = timeToY(slot.start);
+        const height = durationH(slot.start, slot.end) * CELL_H;
+        html += `<div class="bus-stripe"
+          style="top:${top}px;height:${height}px;"
+          title="🚌 UTS Bus  ${fmt12(slot.start)} – ${fmt12(slot.end)}">
+        </div>`;
+      });
+    }
+
+    // ── Classes: normal column layout on top ──
+    dayEvts.forEach(ev => {
+      const top    = timeToY(ev.start);
+      const height = Math.max(durationH(ev.start, ev.end) * CELL_H - 4, 22);
+      const col    = eventCols.get(ev.id);
+      const colW   = 100 / numCols;
+      const left   = col * colW;
+      const clash  = clashSet.has(ev.id);
+      const isShort = height < 40;
+      const bg     = ev.color + '28';
+
+      html += `<div class="event"
+        style="top:${top}px;height:${height}px;left:calc(${left}% + 2px);width:calc(${colW}% - 4px);
+               background:${bg};border-left-color:${ev.color};border-top:1px solid ${ev.color}40;z-index:5;"
+        onclick="showDetail('${ev.id}')" data-id="${ev.id}">
+        ${clash ? `<div class="clash-badge">!</div>` : ''}
+        <div class="event-title" style="color:${ev.color}">${ev.code || ev.name}</div>
+        ${!isShort ? `<div class="event-time" style="color:${ev.color}cc">${fmt12(ev.start)} – ${fmt12(ev.end)}</div>` : ''}
+        ${!isShort && ev.room ? `<div class="event-room" style="color:${ev.color}99">${ev.room}</div>` : ''}
+      </div>`;
+    });
+
+    html += `</div>`;
+  });
+
+  html += `</div>`;
+  body.innerHTML = html;
+  body.style.height = `${TOTAL_HOURS * CELL_H + 20}px`;
+
+  // Scroll to 7am
+  requestAnimationFrame(() => {
+    const main = document.getElementById('calMain');
+    if (main.scrollTop === 0) main.scrollTop = 0;
+  });
+}
+
+function renderStats() {
+  const clashes = getClashes().filter(c =>
+    !hiddenCategories.has(c.a.code) && !hiddenCategories.has(c.b.code)
+  );
+  const academicEvts = events.filter(e => e.code !== 'BUS' && !hiddenCategories.has(e.code));
+  const totalHours = academicEvts.reduce((s,e) => s + durationH(e.start,e.end), 0);
+  const today = new Date().getDay();
+  const todayIdx = today === 0 ? -1 : today - 1;
+  const todayEvts = todayIdx >= 0 ? academicEvts.filter(e => e.day === todayIdx) : [];
+
+  const statsBar = document.getElementById('statsBar');
+  const clashCount = document.getElementById('clash-count-side');
+
+  const stats = [
+    { icon:'📚', val: academicEvts.filter(e=>e.code!=='STUDY'&&e.code!=='PROJ'&&e.code!=='CLUB').length + ' classes', lbl:'This week' },
+    { icon:'⏱', val: totalHours.toFixed(0) + 'h', lbl:'Study hours' },
+    { icon:'📅', val: todayEvts.length || 'Free', lbl:"Today's classes" },
+    { icon:'⚠️', val: clashes.length || '0', lbl:'Clashes', warn: clashes.length > 0 },
+  ];
+
+  statsBar.innerHTML = stats.map(s =>
+    `<div class="stat">
+      <span class="stat-icon">${s.icon}</span>
+      <div>
+        <div class="stat-val" style="${s.warn&&s.val>0?'color:#ef4444':''}">
+          ${s.val}
+        </div>
+        <div class="stat-lbl">${s.lbl}</div>
+      </div>
+    </div>`
+  ).join('');
+
+  if(clashes.length > 0){
+    clashCount.textContent = `⚠️ ${clashes.length} clash${clashes.length>1?'es':''}`;
+  } else {
+    clashCount.textContent = '✅ No clashes';
+  }
+}
+
+function renderLegend() {
+  // Classes from events (deduplicated by code)
+  const codes = [...new Map(events.map(e=>[e.code,{code:e.code,name:e.name,color:e.color}])).values()];
+  // Add BUS as a fixed entry
+  const allEntries = [
+    { code:'BUS', name:'UTS Bus (fixed)', color:'#f59e0b' },
+    ...codes
+  ];
+  const legend = document.getElementById('legend');
+  legend.innerHTML = allEntries.map(c =>
+    `<div class="legend-item ${hiddenCategories.has(c.code)?'hidden':''}" onclick="toggleCategory('${c.code}')">
+      <div class="legend-dot" style="background:${c.color}${c.code==='BUS'?'':''}"></div>
+      <span style="font-size:.78rem">${c.code} – ${c.code==='BUS'?'Bus schedule':c.name.split(' ').slice(0,2).join(' ')}</span>
+    </div>`
+  ).join('');
+}
+
+function renderMiniMonth() {
+  const container = document.getElementById('miniMonth');
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = today.getMonth();
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  let html = `<div class="mini-month-title">
+    <span>${months[month]} ${year}</span>
+  </div>
+  <div class="mini-grid">
+    <div class="day-header">S</div><div class="day-header">M</div>
+    <div class="day-header">T</div><div class="day-header">W</div>
+    <div class="day-header">T</div><div class="day-header">F</div>
+    <div class="day-header">S</div>`;
+
+  for (let i = 0; i < (firstDay === 0 ? 6 : firstDay - 1); i++) {
+    html += `<div class="mday other-month"></div>`;
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    const isToday = d === today.getDate();
+    html += `<div class="mday ${isToday?'today':''}">${d}</div>`;
+  }
+  html += `</div>`;
+  container.innerHTML = html;
+}
+
+// ──────────────────────────────────────────────────────────────
+// COLOR PICKER
+// ──────────────────────────────────────────────────────────────
+function buildColorPicker() {
+  document.getElementById('colorPicker').innerHTML = COLORS.map(c =>
+    `<div class="color-swatch ${c===selectedColor?'active':''}" style="background:${c}" onclick="pickColor('${c}')"></div>`
+  ).join('');
+}
+
+function pickColor(c) {
+  selectedColor = c;
+  document.querySelectorAll('.color-swatch').forEach(s => {
+    s.classList.toggle('active', s.style.background === c || s.style.backgroundColor === c);
+  });
+}
+
+// ──────────────────────────────────────────────────────────────
+// MODALS
+// ──────────────────────────────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.overlay').forEach(o => {
+  o.addEventListener('click', e => { if(e.target===o) o.classList.remove('open'); });
+});
+
+function openAddModal(prefillDay = null) {
+  editingId = null;
+  document.getElementById('modalTitle').textContent = 'Add New Class';
+  document.getElementById('deleteEventBtn').style.display = 'none';
+  document.getElementById('f-name').value = '';
+  document.getElementById('f-code').value = '';
+  document.getElementById('f-room').value = '';
+  document.getElementById('f-start').value = '08:00';
+  document.getElementById('f-end').value = '10:00';
+  document.getElementById('f-lecturer').value = '';
+  document.getElementById('f-notes').value = '';
+  document.getElementById('f-type').value = 'lecture';
+  document.getElementById('f-day').value = prefillDay !== null ? prefillDay : '0';
+  document.getElementById('clashWarning').classList.remove('visible');
+  selectedColor = COLORS[0];
+  buildColorPicker();
+  openModal('addModal');
+}
+
+function openEditModal(id) {
+  const ev = events.find(e=>e.id===id);
+  if (!ev) return;
+  editingId = id;
+  document.getElementById('modalTitle').textContent = 'Edit Class';
+  document.getElementById('deleteEventBtn').style.display = 'inline-flex';
+  document.getElementById('f-name').value = ev.name;
+  document.getElementById('f-code').value = ev.code || '';
+  document.getElementById('f-room').value = ev.room || '';
+  document.getElementById('f-start').value = ev.start;
+  document.getElementById('f-end').value = ev.end;
+  document.getElementById('f-lecturer').value = ev.lecturer || '';
+  document.getElementById('f-notes').value = ev.notes || '';
+  document.getElementById('f-type').value = ev.type || 'lecture';
+  document.getElementById('f-day').value = ev.day;
+  selectedColor = ev.color;
+  buildColorPicker();
+  closeModal('detailModal');
+  openModal('addModal');
+  checkClashPreview();
+}
+
+function checkClashPreview() {
+  const day = parseInt(document.getElementById('f-day').value);
+  const start = document.getElementById('f-start').value;
+  const end = document.getElementById('f-end').value;
+  if (!start || !end) return;
+
+  const startM = timeToMins(start), endM = timeToMins(end);
+  const conflicts = events.filter(e => {
+    if (e.day !== day) return false;
+    if (editingId && e.id === editingId) return false;
+    if (e.code === 'BUS') return false; // bus is fixed, never a clash
+    return startM < timeToMins(e.end) && endM > timeToMins(e.start);
+  });
+
+  const panel = document.getElementById('clashWarning');
+  const list = document.getElementById('clashList');
+  if (conflicts.length > 0) {
+    panel.classList.add('visible');
+    list.innerHTML = conflicts.map(c =>
+      `<div class="clash-item">⚠ Overlaps with <strong>${c.name}</strong> (${fmt12(c.start)}–${fmt12(c.end)})</div>`
+    ).join('');
+  } else {
+    panel.classList.remove('visible');
+  }
+}
+
+['f-day','f-start','f-end'].forEach(id => {
+  document.getElementById(id).addEventListener('change', checkClashPreview);
+});
+
+function saveEvent() {
+  const name = document.getElementById('f-name').value.trim();
+  const start = document.getElementById('f-start').value;
+  const end = document.getElementById('f-end').value;
+  if (!name || !start || !end) { showToast('Please fill in name and times.'); return; }
+  if (timeToMins(end) <= timeToMins(start)) { showToast('End time must be after start time.'); return; }
+
+  const ev = {
+    id: editingId || genId(),
+    name,
+    code: (document.getElementById('f-code').value.trim() || name.split(' ').map(w=>w[0]).join('').slice(0,4)).toUpperCase(),
+    day: parseInt(document.getElementById('f-day').value),
+    start, end,
+    room: document.getElementById('f-room').value.trim(),
+    type: document.getElementById('f-type').value,
+    color: selectedColor,
+    lecturer: document.getElementById('f-lecturer').value.trim(),
+    notes: document.getElementById('f-notes').value.trim(),
+  };
+
+  if (editingId) {
+    const idx = events.findIndex(e=>e.id===editingId);
+    events[idx] = ev;
+    showToast('✅ Class updated!');
+  } else {
+    events.push(ev);
+    showToast('✅ Class added!');
+  }
+
+  saveEvents();
+  closeModal('addModal');
+  render();
+}
+
+function deleteCurrentEvent() {
+  if (!editingId) return;
+  events = events.filter(e=>e.id!==editingId);
+  saveEvents();
+  closeModal('addModal');
+  showToast('🗑 Class removed.');
+  render();
+}
+
+function showDetail(id) {
+  const ev = events.find(e=>e.id===id);
+  if (!ev) return;
+
+  document.getElementById('det-title').textContent = ev.name;
+  document.getElementById('det-bar').style.background = `linear-gradient(90deg,${ev.color},${ev.color}88)`;
+  document.getElementById('det-time').textContent = `${fmt12(ev.start)} – ${fmt12(ev.end)}`;
+  document.getElementById('det-day').textContent = DAYS[ev.day];
+  document.getElementById('det-room').textContent = ev.room || 'Not specified';
+  document.getElementById('det-type').textContent = ev.type.charAt(0).toUpperCase()+ev.type.slice(1);
+
+  const lecRow = document.getElementById('det-lecturer-row');
+  const notesRow = document.getElementById('det-notes-row');
+  if (ev.lecturer) {
+    document.getElementById('det-lecturer').textContent = ev.lecturer;
+    lecRow.style.display = 'flex';
+  } else lecRow.style.display = 'none';
+
+  if (ev.notes) {
+    document.getElementById('det-notes').textContent = ev.notes;
+    notesRow.style.display = 'flex';
+  } else notesRow.style.display = 'none';
+
+  document.getElementById('det-edit-btn').onclick = () => openEditModal(id);
+  openModal('detailModal');
+}
+
+// ──────────────────────────────────────────────────────────────
+// CATEGORY TOGGLE
+// ──────────────────────────────────────────────────────────────
+function toggleCategory(code) {
+  if (hiddenCategories.has(code)) hiddenCategories.delete(code);
+  else hiddenCategories.add(code);
+  saveHidden();
+  render();
+}
+
+// ──────────────────────────────────────────────────────────────
+// NAVIGATION
+// ──────────────────────────────────────────────────────────────
+document.getElementById('prevWeek').onclick = () => {
+  if (viewMode === 'week') {
+    currentWeekStart.setDate(currentWeekStart.getDate() - 7);
+  } else {
+    viewDay = (viewDay - 1 + 5) % 5;
+  }
+  render();
+};
+
+document.getElementById('nextWeek').onclick = () => {
+  if (viewMode === 'week') {
+    currentWeekStart.setDate(currentWeekStart.getDate() + 7);
+  } else {
+    viewDay = (viewDay + 1) % 5;
+  }
+  render();
+};
+
+document.getElementById('todayBtn').onclick = () => {
+  currentWeekStart = getWeekStart(new Date());
+  const d = new Date().getDay();
+  viewDay = d === 0 ? 4 : d - 1;
+  render();
+  document.getElementById('calMain').scrollTop = (7 - HOUR_START) * CELL_H;
+};
+
+// View toggle
+document.getElementById('vWeek').onclick = () => {
+  viewMode = 'week';
+  document.getElementById('vWeek').classList.add('active');
+  document.getElementById('vDay').classList.remove('active');
+  render();
+};
+document.getElementById('vDay').onclick = () => {
+  viewMode = 'day';
+  document.getElementById('vDay').classList.add('active');
+  document.getElementById('vWeek').classList.remove('active');
+  const d = new Date().getDay();
+  viewDay = d === 0 ? 0 : d - 1;
+  render();
+};
+
+// Add button
+document.getElementById('addEventBtn').onclick = () => openAddModal();
+
+// ──────────────────────────────────────────────────────────────
+// TOAST
+// ──────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  clearTimeout(toastTimer);
+  document.getElementById('toast-msg').textContent = msg;
+  document.getElementById('toast').classList.add('show');
+  toastTimer = setTimeout(() => document.getElementById('toast').classList.remove('show'), 3000);
+}
+
+// ──────────────────────────────────────────────────────────────
+// NOW LINE auto-update
+// ──────────────────────────────────────────────────────────────
+setInterval(() => {
+  const line = document.querySelector('.now-line');
+  if (!line) return;
+  const now = new Date();
+  const nowMins = now.getHours()*60 + now.getMinutes() - HOUR_START*60;
+  line.style.top = `${(nowMins/60)*CELL_H}px`;
+}, 30000);
+
+// ──────────────────────────────────────────────────────────────
+// INIT
+// ──────────────────────────────────────────────────────────────
+render();
+
+// Scroll to 8am on load
+setTimeout(() => {
+  document.getElementById('calMain').scrollTop = (8 - HOUR_START) * CELL_H;
+}, 100);
+</script>
+</body>
+</html>

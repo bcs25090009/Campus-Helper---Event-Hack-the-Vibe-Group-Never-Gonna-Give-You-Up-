@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Campus Helper — UTS Sarawak</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    /* ══════════════════════════════════════════
+       TOKENS
+    ══════════════════════════════════════════ */
+    :root {
+      --navy:    #0b1f3a;
+      --navy2:   #132d52;
+      --gold:    #e8a020;
+      --gold2:   #f5c842;
+      --cream:   #fdf6ec;
+      --white:   #ffffff;
+      --muted:   rgba(255,255,255,0.6);
+      --radius:  18px;
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: linear-gradient(to bottom, #0b1f3a 50%, #ffffff 50%);
+      color: var(--white);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ══════════════════════════════════════════
+       HERO — full-bleed photo background
+    ══════════════════════════════════════════ */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 
+      ┌──────────────────────────────────────┐
+      │  PHOTO SLOT 1 — Hero Background      │
+      │  Replace the gradient below with:    │
+      │  background-image: url('hero.jpg');   │
+      └──────────────────────────────────────┘
+    */
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      /* ↓↓↓ REPLACE THIS with url('your-campus-photo.jpg') ↓↓↓ */
+      background: linear-gradient(160deg, #0f2d52 0%, #1a4a7a 40%, #0b3060 70%, #07193a 100%);
+      /* background-image: url('campus-hero.jpg');   ← uncomment & set your file */
+      background-size: cover;
+      background-position: center;
+      z-index: 0;
+    }
+    /* Dark overlay so text stays legible over any photo */
+    .hero-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(7,25,58,0.55) 0%,
+        rgba(7,25,58,0.35) 40%,
+        rgba(7,25,58,0.80) 80%,
+        rgba(7,25,58,0.98) 100%
+      );
+    }
+
+    /* ── NAV ── */
+    .nav {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 40px;
+    }
+    .nav-logo {
+      display: flex; align-items:center; gap:12px;
+    }
+    .nav-logo-box {
+      width: 42px; height: 42px;
+      background: var(--gold);
+      border-radius: 10px;
+      display: flex; align-items:center; justify-content:center;
+      font-family: 'Playfair Display', serif;
+      font-weight: 900; font-size: 15px; color: var(--navy);
+      flex-shrink: 0;
+    }
+    .nav-logo-text { line-height: 1.2; }
+    .nav-logo-text strong { font-size: 1rem; font-weight: 700; display:block; }
+    .nav-logo-text span   { font-size: .72rem; color: var(--muted); }
+    .nav-date {
+      font-size: .78rem;
+      color: var(--muted);
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      padding: 6px 14px; border-radius: 20px;
+    }
+
+    /* ── HERO CONTENT ── */
+    .hero-content {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px 0;
+      text-align: center;
+    }
+
+    /*
+      ┌──────────────────────────────────────┐
+      │  PHOTO SLOT 2 — University Logo /    │
+      │  Campus Badge (circular)             │
+      │  Replace placeholder with real img   │
+      └──────────────────────────────────────┘
+    */
+    .campus-badge {
+      width: 100px; height: 100px;
+      border-radius: 50%;
+      border: 3px solid var(--gold);
+      margin-bottom: 24px;
+      overflow: hidden;
+      box-shadow: 0 0 0 6px rgba(232,160,32,.15), 0 12px 40px rgba(0,0,0,.4);
+      background: var(--navy2);
+      display: flex; align-items:center; justify-content:center;
+      /* ↓↓↓ When you have a logo image, add it as a background-image ↓↓↓ */
+      /* background-image: url('uts-logo.png'); background-size:cover; */
+      position: relative;
+    }
+    .campus-badge .badge-placeholder {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900; font-size: 1.8rem; color: var(--gold);
+      /* Hide this once you add a real image ↑ */
+    }
+    /* If you drop a real <img> inside .campus-badge, it will fill automatically */
+    .campus-badge img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
+
+    .hero-eyebrow {
+      font-size: .78rem; font-weight: 600; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--gold);
+      margin-bottom: 14px;
+    }
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.6rem, 6vw, 4.4rem);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 16px;
+      text-shadow: 0 4px 20px rgba(0,0,0,.4);
+    }
+    .hero-title em {
+      font-style: normal;
+      background: linear-gradient(90deg, var(--gold), var(--gold2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero-sub {
+      font-size: 1.05rem; font-weight: 300;
+      color: var(--muted); max-width: 520px;
+      line-height: 1.7; margin-bottom: 36px;
+    }
+
+    /* ── SCROLL INDICATOR ── */
+    .scroll-hint {
+      display: flex; flex-direction:column; align-items:center; gap:6px;
+      color: var(--muted); font-size:.72rem; letter-spacing:1px; text-transform:uppercase;
+      animation: bounce 2s infinite;
+    }
+    .scroll-hint i { font-size:.9rem; }
+    @keyframes bounce {
+      0%,100% { transform:translateY(0); }
+      50%      { transform:translateY(6px); }
+    }
+
+    /* ══════════════════════════════════════════
+       FEATURES STRIP — quick stats bar
+    ══════════════════════════════════════════ */
+    .strip {
+      position: relative;
+      z-index: 10;
+      background: var(--gold);
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      overflow: hidden;
+    }
+    .strip-item {
+      flex: 1; max-width: 220px;
+      padding: 14px 20px;
+      text-align: center;
+      border-right: 1px solid rgba(0,0,0,.12);
+    }
+    .strip-item:last-child { border-right: none; }
+    .strip-item strong { display:block; font-size:1.3rem; font-weight:700; color:var(--navy); }
+    .strip-item span   { font-size:.72rem; font-weight:600; color:rgba(11,31,58,.65); text-transform:uppercase; letter-spacing:.8px; }
+
+    /* ══════════════════════════════════════════
+       CARDS SECTION
+    ══════════════════════════════════════════ */
+    .cards-section {
+      background: var(--cream);
+      padding: 64px 24px 80px;
+    }
+    .section-head {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .section-head h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem; font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+    .section-head p { color: #677188; font-size:.92rem; }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    .card-link { text-decoration:none; color:inherit; display:block; }
+
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1.5px solid #e8edf3;
+      box-shadow: 0 4px 16px rgba(0,0,0,.06);
+      transition: all .28s ease;
+      cursor: pointer;
+    }
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 16px 40px rgba(0,0,0,.14);
+      border-color: var(--gold);
+    }
+
+    /*
+      ┌──────────────────────────────────────┐
+      │  PHOTO SLOT 3-6 — Card thumbnails    │
+      │  Each card has a .card-thumb div.    │
+      │  Set background-image per card to    │
+      │  show a relevant campus photo.       │
+      └──────────────────────────────────────┘
+    */
+    .card-thumb {
+      height: 160px;
+      position: relative;
+      overflow: hidden;
+      display: flex; align-items:center; justify-content:center;
+    }
+    .card-thumb-bg {
+      position: absolute; inset:0;
+      background-size: cover; background-position: center;
+      transition: transform .4s ease;
+    }
+    .card:hover .card-thumb-bg { transform: scale(1.06); }
+    .card-thumb-overlay {
+      position:absolute; inset:0;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .card-thumb-icon {
+      width: 60px; height: 60px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.18);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(255,255,255,.35);
+      display:flex; align-items:center; justify-content:center;
+      font-size: 1.6rem; color:#fff;
+      box-shadow: 0 4px 16px rgba(0,0,0,.25);
+    }
+
+    /* Default gradient fills for each card (replace with photos!) */
+    .thumb-timetable { background: linear-gradient(135deg,#1a3a6e,#2d6abf); }
+    .thumb-hostel    { background: linear-gradient(135deg,#2d4a1e,#4e8a2e); }
+    .thumb-map       { background: linear-gradient(135deg,#3a1a0e,#a04020); }
+    .thumb-bus       { background: linear-gradient(135deg,#1a2a4a,#1a6a8a); }
+
+    /*
+      HOW TO ADD PHOTOS to cards:
+      In the HTML below, each .card-thumb-bg has a style attribute.
+      Replace the gradient with:
+        style="background-image: url('your-photo.jpg')"
+      and remove the class-based gradient from above.
+    */
+
+    .card-body { padding: 20px 22px 24px; }
+    .card-label {
+      font-size: .68rem; font-weight: 700; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem; font-weight: 700;
+      color: var(--navy); margin-bottom: 8px;
+    }
+    .card-desc { font-size:.83rem; color:#677188; line-height:1.6; }
+    .card-arrow {
+      display: inline-flex; align-items:center; gap:6px;
+      margin-top: 14px;
+      font-size: .8rem; font-weight: 700;
+      color: var(--navy);
+      text-decoration: none;
+    }
+    .card-arrow i { transition: transform .2s; }
+    .card:hover .card-arrow i { transform: translateX(4px); }
+    /* ══════════════════════════════════════════
+       FOOTER
+    ══════════════════════════════════════════ */
+    footer {
+      background: var(--navy);
+      color: var(--muted);
+      text-align: center;
+      padding: 28px 20px;
+      font-size: .78rem;
+      border-top: 1px solid rgba(255,255,255,.08);
+    }
+    footer strong { color: var(--gold); }
+
+    /* ══════════════════════════════════════════
+       ANIMATIONS
+    ══════════════════════════════════════════ */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(24px);
+      animation: fadeUp .6s ease forwards;
+    }
+    @keyframes fadeUp {
+      to { opacity:1; transform:translateY(0); }
+    }
+    .delay-1 { animation-delay:.1s; }
+    .delay-2 { animation-delay:.22s; }
+    .delay-3 { animation-delay:.34s; }
+    .delay-4 { animation-delay:.46s; }
+    .delay-5 { animation-delay:.58s; }
+
+    /* ══════════════════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════════════════ */
+    @media(max-width:768px){
+      .nav { padding:16px 20px; }
+      .strip { flex-wrap:wrap; }
+      .strip-item { flex:1 1 50%; border-bottom:1px solid rgba(0,0,0,.08); }
+    }
+    @media(max-width:480px){
+      .cards-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════ HERO ══════════ -->
+<section class="hero">
+
+  <!--
+    PHOTO SLOT 1 — HERO BACKGROUND
+    To add a campus photo behind the hero section:
+    1. Put your photo file (e.g. campus-hero.jpg) in the same folder
+    2. In the .hero-bg div below, change the style to:
+       style="background-image: url('campus-hero.jpg')"
+  -->
+  <div class="hero-bg" id="heroBg"
+    style="/* background-image: url('campus-hero.jpg'); */">
+  </div>
+
+  <!-- NAV -->
+  <nav class="nav fade-up">
+    <div class="nav-logo">
+      <!--
+        PHOTO SLOT 2 — UNIVERSITY LOGO (circular)
+        Option A: keep the text badge below
+        Option B: replace with <img src="uts-logo.png" alt="UTS">
+      -->
+      <div class="nav-logo-box">UTS</div>
+      <div class="nav-logo-text">
+        <strong>Campus Helper</strong>
+        <span>University of Technology Sarawak</span>
+      </div>
+    </div>
+    <div class="nav-date" id="navDate"></div>
+  </nav>
+
+  <!-- HERO CONTENT -->
+  <div class="hero-content">
+
+    <!--
+      PHOTO SLOT 2b — CIRCULAR LOGO / MASCOT
+      To add your university seal or mascot:
+        <div class="campus-badge">
+          <img src="uts-seal.png" alt="UTS Seal">
+        </div>
+      OR keep the text placeholder below.
+    -->
+    <div class="campus-badge fade-up">
+      <span class="badge-placeholder">UTS</span>
+      <!-- <img src="uts-logo.png" alt="UTS Logo"> -->
+    </div>
+
+    <p class="hero-eyebrow fade-up delay-1">University of Technology Sarawak</p>
+    <h1 class="hero-title fade-up delay-2">Your <em>Campus</em><br>Companion</h1>
+    <p class="hero-sub fade-up delay-3">
+      Timetable, hostel updates, interactive campus map, and real-time bus tracker — all in one place.
+    </p>
+    <div class="scroll-hint fade-up delay-4">
+      <span>Explore</span>
+      <i class="fa-solid fa-chevron-down"></i>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════ STATS STRIP ══════════ -->
+<div class="strip">
+  <div class="strip-item"><strong>10+</strong><span>Campus Blocks</span></div>
+  <div class="strip-item"><strong>4</strong><span>Core Features</span></div>
+  <div class="strip-item"><strong>Live</strong><span>Bus Tracking</span></div>
+  <div class="strip-item"><strong>24/7</strong><span>Always Available</span></div>
+</div>
+
+<!-- ══════════ FEATURE CARDS ══════════ -->
+<section class="cards-section">
+  <div class="section-head">
+    <h2>What do you need today?</h2>
+    <p>Tap any feature to get started</p>
+  </div>
+
+  <div class="cards-grid">
+
+    <!-- TIMETABLE -->
+    <a href="timetable.html" class="card-link">
+      <div class="card">
+        <!--
+          PHOTO SLOT 3 — TIMETABLE card thumbnail
+          Replace the gradient class with your own photo:
+          <div class="card-thumb-bg" style="background-image:url('timetable-photo.jpg')"></div>
+
+          Suggested photo: lecture hall, students in class, whiteboard
+        -->
+        <div class="card-thumb">
+          <div class="card-thumb-bg thumb-timetable"></div>
+          <div class="card-thumb-overlay">
+            <div class="card-thumb-icon"><i class="fa-solid fa-book-open-reader"></i></div>
+          </div>
+        </div>
+        <div class="card-body">
+          <p class="card-label">Academics</p>
+          <h3 class="card-title">Timetable</h3>
+          <p class="card-desc">View your class schedule, check room assignments, and never miss a session.</p>
+          <span class="card-arrow">Open <i class="fa-solid fa-arrow-right"></i></span>
+        </div>
+      </div>
+    </a>
+
+    <!-- HOSTEL HUB -->
+    <a href="hostel.html" class="card-link">
+      <div class="card">
+        <!--
+          PHOTO SLOT 4 — HOSTEL card thumbnail
+          Suggested photo: hostel building, dormitory exterior, student housing
+        -->
+        <div class="card-thumb">
+          <div class="card-thumb-bg thumb-hostel"></div>
+          <div class="card-thumb-overlay">
+            <div class="card-thumb-icon"><i class="fa-solid fa-bell"></i></div>
+          </div>
+        </div>
+        <div class="card-body">
+          <p class="card-label">Residential</p>
+          <h3 class="card-title">Hostel Hub</h3>
+          <p class="card-desc">Announcements, maintenance requests, and everything about your hostel life.</p>
+          <span class="card-arrow">Open <i class="fa-solid fa-arrow-right"></i></span>
+        </div>
+      </div>
+    </a>
+
+    <!-- CAMPUS MAP -->
+    <a href="map.html" class="card-link">
+      <div class="card">
+        <!--
+          PHOTO SLOT 5 — MAP card thumbnail
+          Suggested photo: aerial campus view, campus entrance, signage
+        -->
+        <div class="card-thumb">
+          <div class="card-thumb-bg thumb-map"></div>
+          <div class="card-thumb-overlay">
+            <div class="card-thumb-icon"><i class="fa-solid fa-map"></i></div>
+          </div>
+        </div>
+        <div class="card-body">
+          <p class="card-label">Navigation</p>
+          <h3 class="card-title">Campus Map</h3>
+          <p class="card-desc">Find any block, room, or facility across all floors with our interactive map.</p>
+          <span class="card-arrow">Open <i class="fa-solid fa-arrow-right"></i></span>
+        </div>
+      </div>
+    </a>
+
+    <!-- REAL-TIME BUS -->
+    <a href="bus.html" class="card-link">
+      <div class="card">
+        <!--
+          PHOTO SLOT 6 — BUS card thumbnail
+          Suggested photo: campus shuttle bus, bus stop, transportation
+        -->
+        <div class="card-thumb">
+          <div class="card-thumb-bg thumb-bus"></div>
+          <div class="card-thumb-overlay">
+            <div class="card-thumb-icon"><i class="fa-solid fa-bus"></i></div>
+          </div>
+        </div>
+        <div class="card-body">
+          <p class="card-label">Transport</p>
+          <h3 class="card-title">Real-time Bus</h3>
+          <p class="card-desc">Track campus shuttle arrivals live and plan your commute with ease.</p>
+          <span class="card-arrow">Open <i class="fa-solid fa-arrow-right"></i></span>
+        </div>
+      </div>
+    </a>
+
+  </div>
+</section>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  <strong>Campus Helper</strong> &nbsp;·&nbsp; University of Technology Sarawak &nbsp;·&nbsp;
+  Built for students, by students
+</footer>
+
+<script>
+  // Live date in nav
+  const d = new Date();
+  document.getElementById('navDate').textContent =
+    d.toLocaleDateString('en-MY',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+
+  // Stagger card animations on scroll
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if(e.isIntersecting){
+        e.target.style.animationDelay = (i * 0.1) + 's';
+        e.target.classList.add('fade-up');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.card').forEach(c => observer.observe(c));
+</script>
+</body>
+</html>

@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Block Detail — UTS Campus Helper</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --navy: #0d1b3e;
+      --gold: #f5a623;
+      --teal: #00b4d8;
+      --bg: #f0f4f8;
+      --card: #ffffff;
+      --text: #1a2340;
+      --muted: #677188;
+      --radius: 14px;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family:'DM Sans',sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      min-height:100vh;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      background:var(--navy);
+      color:#fff;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:0 28px; height:60px;
+      position:sticky; top:0; z-index:100;
+      box-shadow:0 2px 12px rgba(0,0,0,.25);
+    }
+    .topbar-left { display:flex; align-items:center; gap:14px; }
+    .topbar-logo {
+      width:36px;height:36px; background:var(--gold); border-radius:8px;
+      display:flex;align-items:center;justify-content:center;
+      font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;color:var(--navy);
+    }
+    .topbar-title { font-family:'Space Grotesk',sans-serif;font-size:1.05rem;font-weight:700; }
+    .back-btn {
+      background:rgba(255,255,255,.12); color:#fff;
+      border:1px solid rgba(255,255,255,.2);
+      padding:6px 16px; border-radius:8px;
+      text-decoration:none; font-size:.85rem; font-weight:500;
+      transition:background .2s;
+    }
+    .back-btn:hover { background:rgba(255,255,255,.22); }
+
+    /* HERO */
+    .hero {
+      background:var(--navy);
+      padding:40px 32px 32px;
+      color:#fff;
+    }
+    .hero-inner { max-width:900px; margin:0 auto; }
+    .hero-badge {
+      display:inline-flex; align-items:center; gap:6px;
+      background:rgba(255,255,255,.12);
+      border:1px solid rgba(255,255,255,.2);
+      border-radius:20px; padding:4px 14px;
+      font-size:.75rem; font-weight:600;
+      margin-bottom:16px;
+    }
+    .hero h1 {
+      font-family:'Space Grotesk',sans-serif;
+      font-size:2.2rem; font-weight:700;
+      margin-bottom:8px;
+    }
+    .hero p { color:rgba(255,255,255,.7); font-size:1rem; max-width:520px; }
+    .hero-stats {
+      display:flex; gap:24px; margin-top:24px; flex-wrap:wrap;
+    }
+    .stat {
+      background:rgba(255,255,255,.1); border-radius:10px;
+      padding:10px 18px; text-align:center;
+    }
+    .stat-num { font-family:'Space Grotesk',sans-serif;font-size:1.6rem;font-weight:700; }
+    .stat-label { font-size:.72rem;color:rgba(255,255,255,.6);margin-top:2px; }
+
+    /* CONTENT */
+    .content { max-width:900px; margin:0 auto; padding:32px 24px; }
+
+    /* FLOOR TABS */
+    .floor-tabs {
+      display:flex; gap:8px; flex-wrap:wrap; margin-bottom:24px;
+    }
+    .floor-tab {
+      padding:8px 18px; border-radius:8px;
+      border:1.5px solid #d1d9e6;
+      background:#fff; font-size:.85rem; font-weight:600;
+      cursor:pointer; transition:all .2s;
+      font-family:'DM Sans',sans-serif;
+    }
+    .floor-tab.active {
+      background:var(--navy); color:#fff; border-color:var(--navy);
+    }
+
+    /* FLOOR PANEL */
+    .floor-panel { display:none; }
+    .floor-panel.active { display:block; }
+
+    .floor-intro {
+      background:#fff; border-radius:var(--radius);
+      padding:20px 24px; margin-bottom:18px;
+      border:1px solid #e2e8f0;
+      display:flex; align-items:center; gap:16px;
+    }
+    .floor-icon {
+      width:52px;height:52px; border-radius:12px;
+      background:var(--navy);color:#fff;
+      display:flex;align-items:center;justify-content:center;
+      font-size:1.6rem; flex-shrink:0;
+    }
+    .floor-intro h2 { font-family:'Space Grotesk',sans-serif; font-size:1.1rem; }
+    .floor-intro p { font-size:.82rem; color:var(--muted); margin-top:4px; }
+
+    /* ROOM GRID */
+    .room-grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));
+      gap:12px;
+    }
+    .room-card {
+      background:#fff;
+      border:1.5px solid #e2e8f0;
+      border-radius:12px;
+      padding:16px;
+      transition:all .2s;
+      position:relative;
+      overflow:hidden;
+    }
+    .room-card::before {
+      content:'';
+      position:absolute;
+      left:0; top:0; bottom:0;
+      width:4px;
+      border-radius:2px 0 0 2px;
+    }
+    .room-card.lecture::before { background:#3b82f6; }
+    .room-card.lab::before     { background:#22c55e; }
+    .room-card.office::before  { background:#a855f7; }
+    .room-card.common::before  { background:#f97316; }
+    .room-card:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(0,0,0,.09); border-color:#bfdbfe; }
+    .room-card.event-room { border-color:#fcd34d; background:#fffbeb; }
+    .room-card.event-room::before { background:var(--gold); }
+
+    .room-card-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+    .room-number {
+      font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:.82rem;
+      background:var(--navy); color:#fff;
+      padding:3px 10px; border-radius:6px;
+    }
+    .room-type-badge {
+      font-size:.67rem; padding:2px 8px; border-radius:20px; font-weight:600;
+    }
+    .tb-lecture { background:#dbeafe;color:#1d4ed8; }
+    .tb-lab     { background:#dcfce7;color:#166534; }
+    .tb-office  { background:#f3e8ff;color:#6b21a8; }
+    .tb-common  { background:#fff7ed;color:#9a3412; }
+    .tb-event   { background:#fef3c7;color:#92400e; }
+
+    .room-name { font-size:.9rem; font-weight:600; margin-bottom:4px; }
+    .room-meta { font-size:.76rem; color:var(--muted); }
+
+    .event-banner {
+      background:linear-gradient(135deg,#fef3c7,#fffbeb);
+      border:1.5px solid #fcd34d;
+      border-radius:12px; padding:14px 18px;
+      margin-bottom:18px;
+      display:flex; align-items:center; gap:12px;
+    }
+    .event-banner .eb-icon { font-size:1.6rem; }
+    .event-banner h4 { font-size:.88rem; font-weight:700; color:#92400e; }
+    .event-banner p  { font-size:.77rem; color:#b45309; margin-top:2px; }
+
+    @media(max-width:600px){
+      .hero h1 { font-size:1.6rem; }
+      .room-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-logo">UTS</div>
+    <div>
+      <div class="topbar-title">Campus Helper</div>
+    </div>
+  </div>
+  <a href="map.html" class="back-btn">← Back to Map</a>
+</nav>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge" id="heroBadge">📍 Academic Block</div>
+    <h1 id="heroTitle">Block</h1>
+    <p id="heroDesc">Loading block information…</p>
+    <div class="hero-stats" id="heroStats"></div>
+  </div>
+</div>
+
+<div class="content">
+  <div class="floor-tabs" id="floorTabs"></div>
+  <div id="floorPanels"></div>
+</div>
+
+<script>
+// ═══ SAME DATA AS MAP.HTML ═══
+const blocks = [
+  {
+    id:'01', name:'Block 1', color:'blue', type:'academic',
+    desc:'Lecture halls and tutorial rooms',
+    floors:[
+      { name:'Ground Floor', icon:'🚪', desc:'Main entry level — large lecture halls', rooms:[
+        { num:'R101', name:'Lecture Hall 1A', type:'lecture', capacity:120 },
+        { num:'R102', name:'Lecture Hall 1B', type:'lecture', capacity:120 },
+        { num:'R103', name:'Tutorial Room', type:'lecture', capacity:40 },
+      ]},
+      { name:'First Floor', icon:'1️⃣', desc:'Seminar and study spaces', rooms:[
+        { num:'R111', name:'Seminar Room A', type:'lecture', capacity:60 },
+        { num:'R112', name:'Seminar Room B', type:'lecture', capacity:60 },
+        { num:'R113', name:'Study Lounge', type:'common', capacity:30 },
+      ]},
+      { name:'Second Floor', icon:'2️⃣', desc:'Computer labs', rooms:[
+        { num:'R121', name:'Computer Lab 1', type:'lab', capacity:40 },
+        { num:'R122', name:'Computer Lab 2', type:'lab', capacity:40 },
+      ]},
+    ]
+  },
+  {
+    id:'02', name:'Block 2', color:'blue', type:'academic',
+    desc:'Classrooms and faculty offices',
+    floors:[
+      { name:'Ground Floor', icon:'🚪', desc:'Classrooms and general facilities', rooms:[
+        { num:'R201', name:'Classroom A', type:'lecture', capacity:60 },
+        { num:'R202', name:'Classroom B', type:'lecture', capacity:60 },
+        { num:'R203', name:'Printing Room', type:'common', capacity:null },
+      ]},
+      { name:'First Floor', icon:'1️⃣', desc:'Faculty administration', rooms:[
+        { num:'R211', name:'Faculty Office', type:'office', capacity:null },
+        { num:'R212', name:'Meeting Room', type:'office', capacity:15 },
+      ]},
+      { name:'Second Floor', icon:'2️⃣', desc:'Research and student collaboration', rooms:[
+        { num:'R221', name:'Research Lab', type:'lab', capacity:20 },
+        { num:'R222', name:'Student Project Room', type:'common', capacity:30 },
+      ]},
+    ]
+  },
+  {
+    id:'03', name:'Block 3', color:'green', type:'services',
+    desc:'Main entrance, registration & student services',
+    floors:[
+      { name:'Ground Floor', icon:'🚪', desc:'Student services and registration', rooms:[
+        { num:'R301', name:'Registration Desk', type:'common', capacity:null, event:true },
+        { num:'R302', name:'Student Affairs', type:'office', capacity:null },
+        { num:'R303', name:'Information Counter', type:'common', capacity:null },
+      ]},
+      { name:'First Floor', icon:'1️⃣', desc:'Finance and administrative offices', rooms:[
+        { num:'R311', name:'Finance Office', type:'office', capacity:null },
+        { num:'R312', name:'Registrar Office', type:'office', capacity:null },
+      ]},
+      { name:'Second Floor', icon:'2️⃣', desc:'Student support services', rooms:[
+        { num:'R321', name:'Counselling Room', type:'office', capacity:10 },
+        { num:'R322', name:'Career Centre', type:'common', capacity:20 },
+      ]},
+    ]
+  },
+  {
+    id:'04', name:'Block 4', color:'blue', type:'academic',
+    desc:'Engineering and science labs',
+    floors:[
+      { name:'Ground Floor', icon:'🚪', desc:'Civil and material engineering labs', rooms:[
+        { num:'R401', name:'Civil Eng. Lab', type:'lab', capacity:30 },
+        { num:'R402', name:'Material Testing Lab', type:'lab', capacity:20 },
+      ]},
+      { name:'First Floor', icon:'1️⃣', desc:'Electronics and workshop', rooms:[
+        { num:'R411', name:'Electronics Lab', type:'lab', capacity:30 },
+        { num:'R412', name:'Workshop', type:'lab', capacity:25 },
+      ]},
+      { name:'Second Floor', icon:'2️⃣', desc:'Electrical and control systems', rooms:[
+        { num:'R421', name:'Electrical Lab', type:'lab', capacity:30 },
+        { num:'R422', name:'Control Systems Lab', type:'lab', capacity:25 },
+      ]},
+    ]
+  },
+  {
+    id:'04A', name:'Block 4A', color:'blue', type:'academic',
+    desc:'Extended engineering facilities',
+    floors:[
+      { name:'Ground Floor', icon:'🚪', desc:'Design and prototype', rooms:[
+        { num:'R4A01', name:'Design Studio', type:'lab', capacity:30 },
+        { num:'R4A02', name:'Prototype Lab', type:'lab', capacity:20 },
+      ]},
+      { name:'First Floor', icon:'1️⃣', desc:'Classes and staff', rooms:[
+        { num:'R4A11', name:'Classroom', type:'lecture', capacity:50 },
+        { num:'R4A12', name:'Staff Room', type:'office', capacity:null },
+      ]},
+    ]
+  },
+  {
+    id:'05', name:'Block 5', color:'blue', type:'academic',
+    desc:'Student learning spaces and IT resources',
+    floors:[
+      { name:'Ground Floor', icon:'🚪', desc:'IT support and open lab', rooms:[
+        { num:'R501', name:'IT Help Desk', type:'common', capacity:null },
+        { num:'R502', name:'Open Lab', type:'lab', capacity:50 },
+      ]},
+      { name:'First Floor', icon:'1️⃣', desc:'Library and reading', rooms:[
+        { num:'R511', name:'Library', type:'common', capacity:100 },
+        { num:'R512', name:'Reading Room', type:'common', capacity:60 },
+      ]},
+      { name:'Second Floor', icon:'2️⃣', desc:'Digital learning', rooms:[
+        { num:'R521', name:'E-Learning Room', type:'lab', capacity:40 },
+        { num:'R522', name:'Media Lab', type:'lab', capacity:30 },
+      ]},
+    ]
+  },
+  {
+    id:'06', name:'Block 6', color:'blue', type:'academic',
+    desc:'Engineering and applied science',
+    floors:[
+      { name:'Ground Floor', icon:'🚪', desc:'Chemistry and biology labs', rooms:[
+        { num:'R601', name:'Chemistry Lab', type:'lab', capacity:30 },
+        { num:'R602', name:'Biology Lab', type:'lab', capacity:30 },
+      ]},
+      { name:'First Floor', icon:'1️⃣', desc:'Physics and lectures', rooms:[
+        { num:'R611', name:'Physics Lab', type:'lab', capacity:30 },
+        { num:'R612', name:'Lecture Room', type:'lecture', capacity:60 },
+      ]},
+      { name:'Second Floor', icon:'2️⃣', desc:'Research offices', rooms:[
+        { num:'R621', name:'Research Office', type:'office', capacity:null },
+        { num:'R622', name:'Seminar Room', type:'lecture', capacity:40 },
+      ]},
+    ]
+  },
+  {
+    id:'07', name:'Block 7', color:'red', type:'academic',
+    desc:'Parallel sessions R711–R712 Level 2 • Conference Venue',
+    eventNote:'This block hosts Parallel Sessions at R711 & R712 on Level 2.',
+    floors:[
+      { name:'Ground Floor', icon:'🚪', desc:'Open areas and common facilities', rooms:[
+        { num:'R701', name:'Open Hall', type:'common', capacity:200 },
+        { num:'R702', name:'Student Lounge', type:'common', capacity:50 },
+        { num:'R703', name:'Toilet / Surau', type:'common', capacity:null },
+      ]},
+      { name:'First Floor', icon:'1️⃣', desc:'★ ACTIVE EVENT FLOOR — Parallel Sessions', rooms:[
+        { num:'R711', name:'Parallel Session Hall A', type:'lecture', capacity:80, event:true },
+        { num:'R712', name:'Parallel Session Hall B', type:'lecture', capacity:80, event:true },
+        { num:'R713', name:'Breakout Room', type:'lecture', capacity:30 },
+      ]},
+      { name:'Second Floor', icon:'2️⃣', desc:'Tutorial rooms and staff', rooms:[
+        { num:'R721', name:'Tutorial Room A', type:'lecture', capacity:40 },
+        { num:'R722', name:'Tutorial Room B', type:'lecture', capacity:40 },
+        { num:'R723', name:'Staff Office', type:'office', capacity:null },
+      ]},
+    ]
+  },
+  {
+    id:'08', name:'Block 8', color:'pink', type:'academic',
+    desc:'Student Exhibition • Policy Dialogue • IPID Fellows • Keynotes',
+    eventNote:'Multiple event venues across all 3 floors. Check the event schedule for session times.',
+    floors:[
+      { name:'Ground Floor', icon:'🚪', desc:'★ Exhibition halls and IPID Fellows training', rooms:[
+        { num:'R801', name:'Main Corridor', type:'common', capacity:null },
+        { num:'R804', name:'Student Exhibition Hall A', type:'common', capacity:100, event:true },
+        { num:'R805', name:'Student Exhibition Hall B', type:'common', capacity:100, event:true },
+        { num:'R806', name:'IPID Fellows Training Room', type:'lecture', capacity:60, event:true },
+      ]},
+      { name:'First Floor', icon:'1️⃣', desc:'★ Policy Dialogue — Senate Room', rooms:[
+        { num:'R811', name:'Policy Dialogue — Senate Room', type:'lecture', capacity:80, event:true },
+        { num:'R812', name:'Meeting Room 1', type:'office', capacity:20 },
+        { num:'R813', name:'Staff Office', type:'office', capacity:null },
+      ]},
+      { name:'Second Floor', icon:'2️⃣', desc:'★ Keynotes & MoU/MoA ceremony hall', rooms:[
+        { num:'R821', name:'Keynotes & MoU/MoA Hall', type:'lecture', capacity:300, event:true },
+        { num:'R822', name:'VIP Lounge', type:'office', capacity:20 },
+      ]},
+    ]
+  },
+  {
+    id:'09', name:'Block 9', color:'blue', type:'academic',
+    desc:'Multi-purpose classrooms and IT labs',
+    floors:[
+      { name:'Ground Floor', icon:'🚪', desc:'General classrooms', rooms:[
+        { num:'R901', name:'Classroom A', type:'lecture', capacity:60 },
+        { num:'R902', name:'Classroom B', type:'lecture', capacity:60 },
+      ]},
+      { name:'First Floor', icon:'1️⃣', desc:'Classrooms and IT', rooms:[
+        { num:'R911', name:'Classroom C', type:'lecture', capacity:60 },
+        { num:'R912', name:'IT Lab', type:'lab', capacity:40 },
+      ]},
+      { name:'Second Floor', icon:'2️⃣', desc:'Seminar and offices', rooms:[
+        { num:'R921', name:'Seminar Room', type:'lecture', capacity:50 },
+        { num:'R922', name:'Office', type:'office', capacity:null },
+      ]},
+    ]
+  },
+  {
+    id:'10', name:'Block 10', color:'gold', type:'facilities',
+    desc:'Cafeteria and student common facilities',
+    floors:[
+      { name:'Ground Floor', icon:'🚪', desc:'Food, convenience and prayer rooms', rooms:[
+        { num:'R1001', name:'Main Cafeteria', type:'common', capacity:300 },
+        { num:'R1002', name:'Convenience Store', type:'common', capacity:null },
+        { num:'R1003', name:'Prayer Room (Male)', type:'common', capacity:50 },
+        { num:'R1004', name:'Prayer Room (Female)', type:'common', capacity:50 },
+      ]},
+      { name:'First Floor', icon:'1️⃣', desc:'Student activities and clubs', rooms:[
+        { num:'R1011', name:'Student Activity Room', type:'common', capacity:100 },
+        { num:'R1012', name:'Club Room', type:'common', capacity:40 },
+      ]},
+    ]
+  },
+];
+
+// ═══ RENDER ═══
+const params = new URLSearchParams(location.search);
+const blockId = params.get('block') || '07';
+const block = blocks.find(b => b.id === blockId) || blocks.find(b => b.id==='07');
+
+function pinColor(c){
+  return {blue:'#3b82f6',green:'#22c55e',gold:'#f5a623',pink:'#ec4899',red:'#ef4444',teal:'#00b4d8',navy:'#0d1b3e',orange:'#f97316'}[c]||'#3b82f6';
+}
+
+document.title = `${block.name} — UTS Campus Helper`;
+
+// Hero
+document.getElementById('heroBadge').textContent = '📍 ' + block.type.charAt(0).toUpperCase() + block.type.slice(1) + ' Block';
+document.getElementById('heroTitle').textContent = block.name;
+document.getElementById('heroDesc').textContent = block.desc;
+
+const totalRooms = block.floors.reduce((s,f)=>s+f.rooms.length,0);
+const totalCap = block.floors.reduce((s,f)=>s+f.rooms.reduce((ss,r)=>ss+(r.capacity||0),0),0);
+const eventRooms = block.floors.reduce((s,f)=>s+f.rooms.filter(r=>r.event).length,0);
+document.getElementById('heroStats').innerHTML = `
+  <div class="stat"><div class="stat-num">${block.floors.length}</div><div class="stat-label">Floors</div></div>
+  <div class="stat"><div class="stat-num">${totalRooms}</div><div class="stat-label">Rooms</div></div>
+  ${totalCap?`<div class="stat"><div class="stat-num">${totalCap}+</div><div class="stat-label">Total Capacity</div></div>`:''}
+  ${eventRooms?`<div class="stat" style="background:rgba(245,166,35,.25)"><div class="stat-num">★${eventRooms}</div><div class="stat-label">Event Rooms</div></div>`:''}
+`;
+
+// Tabs + Panels
+const tabsEl   = document.getElementById('floorTabs');
+const panelsEl = document.getElementById('floorPanels');
+
+block.floors.forEach((floor, idx) => {
+  // Tab
+  const tab = document.createElement('button');
+  tab.className = 'floor-tab' + (idx===0?' active':'');
+  tab.textContent = floor.name;
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.floor-tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.floor-panel').forEach(p=>p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-'+idx).classList.add('active');
+  });
+  tabsEl.appendChild(tab);
+
+  // Panel
+  const panel = document.createElement('div');
+  panel.className = 'floor-panel' + (idx===0?' active':'');
+  panel.id = 'panel-'+idx;
+
+  const hasEvent = floor.rooms.some(r=>r.event);
+  panel.innerHTML = `
+    ${block.eventNote && hasEvent ? `
+      <div class="event-banner">
+        <div class="eb-icon">⭐</div>
+        <div>
+          <h4>Event Location</h4>
+          <p>${block.eventNote}</p>
+        </div>
+      </div>
+    ` : ''}
+    <div class="floor-intro">
+      <div class="floor-icon">${floor.icon}</div>
+      <div>
+        <h2>${floor.name}</h2>
+        <p>${floor.desc}</p>
+      </div>
+    </div>
+    <div class="room-grid">
+      ${floor.rooms.map(r => `
+        <div class="room-card ${r.type} ${r.event?'event-room':''}">
+          <div class="room-card-header">
+            <span class="room-number">${r.num}</span>
+            <span class="room-type-badge ${r.event?'tb-event':'tb-'+r.type}">
+              ${r.event ? '★ Event' : r.type.charAt(0).toUpperCase()+r.type.slice(1)}
+            </span>
+          </div>
+          <div class="room-name">${r.name}</div>
+          <div class="room-meta">
+            ${r.capacity ? `Capacity: ${r.capacity} pax` : 'Staff / Service Area'}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  panelsEl.appendChild(panel);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Campus Map — UTS Sarawak</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --navy:  #0d1b3e;
+      --gold:  #f5a623;
+      --bg:    #f0f4f8;
+      --card:  #ffffff;
+      --text:  #1a2340;
+      --muted: #677188;
+      --teal:  #00b4d8;
+      --radius: 14px;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+    /* TOP BAR */
+    .topbar {
+      background:var(--navy); color:#fff;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:0 28px; height:60px;
+      position:sticky; top:0; z-index:100;
+      box-shadow:0 2px 12px rgba(0,0,0,.25);
+    }
+    .topbar-left { display:flex; align-items:center; gap:14px; }
+    .topbar-logo {
+      width:36px; height:36px; background:var(--gold); border-radius:8px;
+      display:flex; align-items:center; justify-content:center;
+      font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px; color:var(--navy);
+    }
+    .topbar-title { font-family:'Space Grotesk',sans-serif; font-size:1.05rem; font-weight:700; }
+    .topbar-sub   { font-size:.75rem; color:rgba(255,255,255,.55); }
+    .back-btn {
+      background:rgba(255,255,255,.12); color:#fff;
+      border:1px solid rgba(255,255,255,.2);
+      padding:6px 16px; border-radius:8px;
+      text-decoration:none; font-size:.85rem; font-weight:500;
+      transition:background .2s;
+    }
+    .back-btn:hover { background:rgba(255,255,255,.22); }
+
+    /* MAP */
+    .map-section {
+      background:#1a2a3a;
+      overflow-x:auto; overflow-y:hidden;
+      text-align:center;
+      border-bottom:3px solid var(--navy);
+      max-height:55vh;
+    }
+    .map-section img {
+      width:1100px; max-width:none;
+      display:inline-block; vertical-align:top;
+    }
+
+    /* DIRECTORY */
+    .main { max-width:1060px; margin:0 auto; padding:28px 20px 52px; }
+
+    .dir-header {
+      display:flex; align-items:center; justify-content:space-between;
+      gap:16px; margin-bottom:20px; flex-wrap:wrap;
+    }
+    .dir-header h2 { font-family:'Space Grotesk',sans-serif; font-size:1.25rem; font-weight:700; }
+    .dir-header p  { font-size:.82rem; color:var(--muted); margin-top:2px; }
+    .search-wrap input {
+      width:240px; padding:9px 14px 9px 38px;
+      border:1.5px solid #d1d9e6; border-radius:10px;
+      font-size:.85rem; font-family:'DM Sans',sans-serif; outline:none;
+      background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23677188' stroke-width='2.5'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E") no-repeat 11px center;
+      transition:border-color .2s;
+    }
+    .search-wrap input:focus { border-color:var(--teal); }
+
+    /* BLOCK CARDS */
+    .block-grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fill, minmax(210px, 1fr));
+      gap:12px;
+    }
+    .block-card {
+      background:var(--card);
+      border:1.5px solid #e2e8f0;
+      border-radius:var(--radius);
+      padding:15px 16px;
+      cursor:pointer;
+      transition:all .2s;
+      display:flex; align-items:center; gap:12px;
+      position:relative; overflow:hidden;
+    }
+    .block-card::before {
+      content:''; position:absolute; left:0; top:0; bottom:0; width:4px;
+      border-radius:2px 0 0 2px;
+      background:var(--accent, #3b82f6);
+    }
+    .block-card:hover {
+      transform:translateY(-3px);
+      box-shadow:0 8px 22px rgba(0,0,0,.1);
+      border-color:var(--accent, #3b82f6);
+    }
+    .block-card.event-card { border-color:#fcd34d; background:#fffdf5; }
+
+    .block-num {
+      width:40px; height:40px; border-radius:9px; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+      font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:.8rem; color:#fff;
+      background:var(--accent, #3b82f6);
+    }
+    .block-info { flex:1; min-width:0; }
+    .block-info h4 { font-size:.88rem; font-weight:700; }
+    .block-info p  { font-size:.71rem; color:var(--muted); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .block-meta    { display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0; }
+    .fl-badge { font-size:.65rem; font-weight:700; background:#f0f4f8; color:var(--muted); padding:2px 8px; border-radius:20px; }
+    .ev-badge { font-size:.62rem; font-weight:700; background:#fef3c7; color:#92400e; padding:2px 7px; border-radius:20px; }
+
+    .no-results { color:var(--muted); font-size:.9rem; padding:20px 0; }
+
+    /* POPUP */
+    .popup-overlay {
+      display:none; position:fixed; inset:0;
+      background:rgba(13,27,62,.5); z-index:200;
+      backdrop-filter:blur(4px);
+      align-items:center; justify-content:center;
+    }
+    .popup-overlay.open { display:flex; }
+    .popup {
+      background:#fff; border-radius:20px;
+      width:min(540px,95vw); max-height:88vh; overflow-y:auto;
+      box-shadow:0 24px 60px rgba(0,0,0,.3);
+      animation:popIn .22s ease;
+    }
+    @keyframes popIn { from{transform:scale(.92);opacity:0} to{transform:scale(1);opacity:1} }
+    .popup-header {
+      padding:22px 24px 16px; border-bottom:1px solid #e8edf3;
+      display:flex; align-items:flex-start; gap:14px;
+    }
+    .popup-icon {
+      width:50px; height:50px; border-radius:12px;
+      display:flex; align-items:center; justify-content:center;
+      font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:1rem;
+      color:#fff; flex-shrink:0;
+    }
+    .popup-title-wrap { flex:1; }
+    .popup-title-wrap h2 { font-family:'Space Grotesk',sans-serif; font-size:1.2rem; }
+    .popup-title-wrap p  { font-size:.82rem; color:var(--muted); margin-top:3px; }
+    .popup-close { background:none; border:none; cursor:pointer; color:var(--muted); font-size:1.3rem; padding:4px; }
+    .popup-body  { padding:18px 24px; }
+
+    .quick-chips { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+    .chip { background:#f0f4f8; border-radius:8px; padding:7px 12px; font-size:.78rem; }
+    .chip strong { display:block; font-size:.7rem; color:var(--muted); margin-bottom:1px; }
+
+    .popup-floors { display:flex; flex-direction:column; gap:10px; }
+    .floor-card { border:1.5px solid #e2e8f0; border-radius:12px; overflow:hidden; }
+    .floor-card-head {
+      padding:10px 16px; background:#f8fafc;
+      display:flex; align-items:center; justify-content:space-between;
+      cursor:pointer; user-select:none;
+    }
+    .floor-card-head h4 { font-size:.88rem; font-weight:700; }
+    .chevron { transition:transform .2s; font-size:.75rem; color:var(--muted); }
+    .floor-card.open .chevron { transform:rotate(180deg); }
+    .floor-rooms { display:none; flex-direction:column; gap:5px; padding:10px 14px 14px; }
+    .floor-card.open .floor-rooms { display:flex; }
+    .room-row {
+      display:flex; align-items:center; gap:10px;
+      padding:7px 10px; border-radius:8px; transition:background .15s;
+    }
+    .room-row:hover { background:#f0f9ff; }
+    .room-num {
+      font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:.76rem;
+      background:var(--navy); color:#fff;
+      padding:3px 9px; border-radius:5px; flex-shrink:0; min-width:52px; text-align:center;
+    }
+    .room-name { font-size:.83rem; font-weight:500; }
+    .room-tag  { margin-left:auto; font-size:.66rem; padding:2px 8px; border-radius:20px; flex-shrink:0; }
+    .rt-lecture { background:#dbeafe; color:#1d4ed8; }
+    .rt-lab     { background:#dcfce7; color:#166534; }
+    .rt-office  { background:#f3e8ff; color:#6b21a8; }
+    .rt-common  { background:#fff7ed; color:#9a3412; }
+    .rt-event   { background:#fef3c7; color:#92400e; font-weight:700; }
+
+    .popup-cta { padding:0 24px 22px; }
+    .cta-btn {
+      display:block; width:100%; padding:13px;
+      background:var(--navy); color:#fff;
+      text-align:center; border-radius:10px;
+      text-decoration:none; font-weight:700; font-size:.9rem;
+      font-family:'Space Grotesk',sans-serif; transition:background .2s;
+    }
+    .cta-btn:hover { background:#1e3a7a; }
+
+    @media(max-width:600px){
+      .block-grid { grid-template-columns:1fr 1fr; }
+      .dir-header { flex-direction:column; align-items:flex-start; }
+      .search-wrap input { width:100%; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-logo">UTS</div>
+    <div>
+      <div class="topbar-title">Campus Helper</div>
+      <div class="topbar-sub">University of Technology Sarawak</div>
+    </div>
+  </div>
+  <a href="index.html" class="back-btn">← Home</a>
+</nav>
+
+<!-- MAP — reference image, block numbers already printed on it -->
+<div class="map-section">
+  <img src="uts_map.jpg" alt="UTS Campus Map"/>
+</div>
+
+<!-- BLOCK DIRECTORY -->
+<div class="main">
+  <div class="dir-header">
+    <div>
+      <h2>Block Directory</h2>
+      <p>Click a block to see its floors and rooms</p>
+    </div>
+    <div class="search-wrap">
+      <input type="text" id="searchInput" placeholder="Search block or room…"/>
+    </div>
+  </div>
+
+  <div id="blockGrid" class="block-grid"></div>
+  <p id="noResults" class="no-results" style="display:none">No results found.</p>
+</div>
+
+<!-- POPUP -->
+<div class="popup-overlay" id="popupOverlay">
+  <div class="popup">
+    <div class="popup-header">
+      <div class="popup-icon"  id="popupIcon"></div>
+      <div class="popup-title-wrap">
+        <h2 id="popupTitle"></h2>
+        <p  id="popupSub"></p>
+      </div>
+      <button class="popup-close" onclick="closePopup()">✕</button>
+    </div>
+    <div class="popup-body">
+      <div class="quick-chips"  id="quickChips"></div>
+      <div class="popup-floors" id="popupFloors"></div>
+    </div>
+    <div class="popup-cta" id="popupCta"></div>
+  </div>
+</div>
+
+<script>
+const blocks = [
+  { id:'01', name:'Block 1',  color:'#3b82f6', type:'Academic',   desc:'Lecture halls and tutorial rooms', floors:[
+    { name:'Ground Floor', rooms:[{num:'R101',name:'Lecture Hall 1A',type:'lecture',cap:120},{num:'R102',name:'Lecture Hall 1B',type:'lecture',cap:120},{num:'R103',name:'Tutorial Room',type:'lecture',cap:40}]},
+    { name:'First Floor',  rooms:[{num:'R111',name:'Seminar Room A',type:'lecture',cap:60},{num:'R112',name:'Seminar Room B',type:'lecture',cap:60},{num:'R113',name:'Study Lounge',type:'common',cap:30}]},
+    { name:'Second Floor', rooms:[{num:'R121',name:'Computer Lab 1',type:'lab',cap:40},{num:'R122',name:'Computer Lab 2',type:'lab',cap:40}]},
+  ]},
+  { id:'02', name:'Block 2',  color:'#3b82f6', type:'Academic',   desc:'Classrooms and faculty offices', floors:[
+    { name:'Ground Floor', rooms:[{num:'R201',name:'Classroom A',type:'lecture',cap:60},{num:'R202',name:'Classroom B',type:'lecture',cap:60},{num:'R203',name:'Printing Room',type:'common'}]},
+    { name:'First Floor',  rooms:[{num:'R211',name:'Faculty Office',type:'office'},{num:'R212',name:'Meeting Room',type:'office',cap:15}]},
+    { name:'Second Floor', rooms:[{num:'R221',name:'Research Lab',type:'lab',cap:20},{num:'R222',name:'Student Project Room',type:'common',cap:30}]},
+  ]},
+  { id:'03', name:'Block 3',  color:'#22c55e', type:'Services',   desc:'Main entrance, registration & student services', floors:[
+    { name:'Ground Floor', rooms:[{num:'R301',name:'Registration Desk',type:'common',event:true},{num:'R302',name:'Student Affairs',type:'office'},{num:'R303',name:'Information Counter',type:'common'}]},
+    { name:'First Floor',  rooms:[{num:'R311',name:'Finance Office',type:'office'},{num:'R312',name:'Registrar Office',type:'office'}]},
+    { name:'Second Floor', rooms:[{num:'R321',name:'Counselling Room',type:'office',cap:10},{num:'R322',name:'Career Centre',type:'common',cap:20}]},
+  ]},
+  { id:'04', name:'Block 4',  color:'#3b82f6', type:'Academic',   desc:'Engineering and science labs', floors:[
+    { name:'Ground Floor', rooms:[{num:'R401',name:'Civil Eng. Lab',type:'lab',cap:30},{num:'R402',name:'Material Testing Lab',type:'lab',cap:20}]},
+    { name:'First Floor',  rooms:[{num:'R411',name:'Electronics Lab',type:'lab',cap:30},{num:'R412',name:'Workshop',type:'lab',cap:25}]},
+    { name:'Second Floor', rooms:[{num:'R421',name:'Electrical Lab',type:'lab',cap:30},{num:'R422',name:'Control Systems Lab',type:'lab',cap:25}]},
+  ]},
+  { id:'04A',name:'Block 4A', color:'#3b82f6', type:'Academic',   desc:'Extended engineering facilities', floors:[
+    { name:'Ground Floor', rooms:[{num:'R4A01',name:'Design Studio',type:'lab',cap:30},{num:'R4A02',name:'Prototype Lab',type:'lab',cap:20}]},
+    { name:'First Floor',  rooms:[{num:'R4A11',name:'Classroom',type:'lecture',cap:50},{num:'R4A12',name:'Staff Room',type:'office'}]},
+  ]},
+  { id:'05', name:'Block 5',  color:'#3b82f6', type:'Academic',   desc:'Student learning spaces and IT resources', floors:[
+    { name:'Ground Floor', rooms:[{num:'R501',name:'IT Help Desk',type:'common'},{num:'R502',name:'Open Lab',type:'lab',cap:50}]},
+    { name:'First Floor',  rooms:[{num:'R511',name:'Library',type:'common',cap:100},{num:'R512',name:'Reading Room',type:'common',cap:60}]},
+    { name:'Second Floor', rooms:[{num:'R521',name:'E-Learning Room',type:'lab',cap:40},{num:'R522',name:'Media Lab',type:'lab',cap:30}]},
+  ]},
+  { id:'06', name:'Block 6',  color:'#3b82f6', type:'Academic',   desc:'Engineering and applied science', floors:[
+    { name:'Ground Floor', rooms:[{num:'R601',name:'Chemistry Lab',type:'lab',cap:30},{num:'R602',name:'Biology Lab',type:'lab',cap:30}]},
+    { name:'First Floor',  rooms:[{num:'R611',name:'Physics Lab',type:'lab',cap:30},{num:'R612',name:'Lecture Room',type:'lecture',cap:60}]},
+    { name:'Second Floor', rooms:[{num:'R621',name:'Research Office',type:'office'},{num:'R622',name:'Seminar Room',type:'lecture',cap:40}]},
+  ]},
+  { id:'07', name:'Block 7',  color:'#ef4444', type:'Academic',   desc:'Parallel Sessions — R711 & R712, Level 2', isEvent:true, floors:[
+    { name:'Ground Floor', rooms:[{num:'R701',name:'Open Hall',type:'common',cap:200},{num:'R702',name:'Student Lounge',type:'common',cap:50},{num:'R703',name:'Toilet / Surau',type:'common'}]},
+    { name:'First Floor',  rooms:[{num:'R711',name:'Parallel Session Hall A',type:'lecture',cap:80,event:true},{num:'R712',name:'Parallel Session Hall B',type:'lecture',cap:80,event:true},{num:'R713',name:'Breakout Room',type:'lecture',cap:30}]},
+    { name:'Second Floor', rooms:[{num:'R721',name:'Tutorial Room A',type:'lecture',cap:40},{num:'R722',name:'Tutorial Room B',type:'lecture',cap:40},{num:'R723',name:'Staff Office',type:'office'}]},
+  ]},
+  { id:'08', name:'Block 8',  color:'#ec4899', type:'Academic',   desc:'Student Exhibition · Policy Dialogue · IPID Fellows · Keynotes', isEvent:true, floors:[
+    { name:'Ground Floor', rooms:[{num:'R801',name:'Main Corridor',type:'common'},{num:'R804',name:'Student Exhibition Hall A',type:'common',cap:100,event:true},{num:'R805',name:'Student Exhibition Hall B',type:'common',cap:100,event:true},{num:'R806',name:'IPID Fellows Training Room',type:'lecture',cap:60,event:true}]},
+    { name:'First Floor',  rooms:[{num:'R811',name:'Policy Dialogue — Senate Room',type:'lecture',cap:80,event:true},{num:'R812',name:'Meeting Room 1',type:'office',cap:20},{num:'R813',name:'Staff Office',type:'office'}]},
+    { name:'Second Floor', rooms:[{num:'R821',name:'Keynotes & MoU/MoA Hall',type:'lecture',cap:300,event:true},{num:'R822',name:'VIP Lounge',type:'office',cap:20}]},
+  ]},
+  { id:'09', name:'Block 9',  color:'#3b82f6', type:'Academic',   desc:'Multi-purpose classrooms and IT labs', floors:[
+    { name:'Ground Floor', rooms:[{num:'R901',name:'Classroom A',type:'lecture',cap:60},{num:'R902',name:'Classroom B',type:'lecture',cap:60}]},
+    { name:'First Floor',  rooms:[{num:'R911',name:'Classroom C',type:'lecture',cap:60},{num:'R912',name:'IT Lab',type:'lab',cap:40}]},
+    { name:'Second Floor', rooms:[{num:'R921',name:'Seminar Room',type:'lecture',cap:50},{num:'R922',name:'Office',type:'office'}]},
+  ]},
+  { id:'10', name:'Block 10', color:'#f5a623', type:'Facilities', desc:'Cafeteria and student common facilities', floors:[
+    { name:'Ground Floor', rooms:[{num:'R1001',name:'Main Cafeteria',type:'common',cap:300},{num:'R1002',name:'Convenience Store',type:'common'},{num:'R1003',name:"Prayer Room (Male)",type:'common',cap:50},{num:'R1004',name:"Prayer Room (Female)",type:'common',cap:50}]},
+    { name:'First Floor',  rooms:[{num:'R1011',name:'Student Activity Room',type:'common',cap:100},{num:'R1012',name:'Club Room',type:'common',cap:40}]},
+  ]},
+];
+
+function renderGrid(filter=''){
+  const grid = document.getElementById('blockGrid');
+  grid.innerHTML = '';
+  const fl = filter.toLowerCase();
+  let count = 0;
+  blocks.forEach(b=>{
+    const match = !fl ||
+      b.id.toLowerCase().includes(fl) || b.name.toLowerCase().includes(fl) ||
+      b.desc.toLowerCase().includes(fl) ||
+      b.floors.some(f=>f.rooms.some(r=>r.num.toLowerCase().includes(fl)||r.name.toLowerCase().includes(fl)));
+    if(!match) return;
+    count++;
+    const card = document.createElement('div');
+    card.className = 'block-card'+(b.isEvent?' event-card':'');
+    card.style.setProperty('--accent', b.color);
+    card.innerHTML = `
+      <div class="block-num" style="background:${b.color}">${b.id}</div>
+      <div class="block-info">
+        <h4>${b.name}</h4>
+        <p>${b.desc}</p>
+      </div>
+      <div class="block-meta">
+        <span class="fl-badge">${b.floors.length} Floors</span>
+        ${b.isEvent?'<span class="ev-badge">★ Event</span>':''}
+      </div>`;
+    card.addEventListener('click',()=>openPopup(b.id));
+    grid.appendChild(card);
+  });
+  document.getElementById('noResults').style.display = count===0?'block':'none';
+}
+
+document.getElementById('searchInput').addEventListener('input',e=>renderGrid(e.target.value));
+renderGrid();
+
+function openPopup(id){
+  const b = blocks.find(x=>x.id===id); if(!b) return;
+  document.getElementById('popupIcon').style.background = b.color;
+  document.getElementById('popupIcon').textContent = b.id;
+  document.getElementById('popupTitle').textContent = b.name;
+  document.getElementById('popupSub').textContent = b.desc;
+  const totalRooms = b.floors.reduce((s,f)=>s+f.rooms.length,0);
+  const evRooms    = b.floors.reduce((s,f)=>s+f.rooms.filter(r=>r.event).length,0);
+  document.getElementById('quickChips').innerHTML = `
+    <div class="chip"><strong>Floors</strong>${b.floors.length}</div>
+    <div class="chip"><strong>Rooms</strong>${totalRooms}</div>
+    <div class="chip"><strong>Type</strong>${b.type}</div>
+    ${evRooms?`<div class="chip" style="background:#fef3c7;color:#92400e"><strong>Event Rooms</strong>★ ${evRooms}</div>`:''}`;
+  const fl = document.getElementById('popupFloors');
+  fl.innerHTML = '';
+  b.floors.forEach((floor,idx)=>{
+    const fc = document.createElement('div');
+    fc.className = 'floor-card'+(idx===0?' open':'');
+    fc.innerHTML = `
+      <div class="floor-card-head" onclick="this.parentElement.classList.toggle('open')">
+        <h4>🏢 ${floor.name}</h4><span class="chevron">▼</span>
+      </div>
+      <div class="floor-rooms">
+        ${floor.rooms.map(r=>`
+          <div class="room-row">
+            <span class="room-num">${r.num}</span>
+            <span class="room-name">${r.name}</span>
+            <span class="room-tag ${r.event?'rt-event':'rt-'+r.type}">${r.event?'★ Event':r.type.charAt(0).toUpperCase()+r.type.slice(1)}</span>
+          </div>`).join('')}
+      </div>`;
+    fl.appendChild(fc);
+  });
+  document.getElementById('popupCta').innerHTML =
+    `<a href="block-detail.html?block=${b.id}" class="cta-btn">View Full Floor Plan →</a>`;
+  document.getElementById('popupOverlay').classList.add('open');
+}
+
+function closePopup(){ document.getElementById('popupOverlay').classList.remove('open'); }
+document.getElementById('popupOverlay').addEventListener('click',e=>{ if(e.target===e.currentTarget) closePopup(); });
+</script>
+</body>
+</html>

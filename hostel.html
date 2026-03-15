@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hostel Hub - Campus Helper</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --card-bg: rgba(255, 255, 255, 0.78);
+      --text: #1e293b;
+      --text-light: #64748b;
+      --radius: 20px;
+      --shadow-sm: 0 6px 20px rgba(0,0,0,0.08);
+      --shadow-lg: 0 16px 40px rgba(0,0,0,0.12);
+      --blur: blur(16px);
+      --danger: #ef4444;
+      --success: #10b981;
+      --warning: #f59e0b;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(to bottom, #0b1f3a 50%, #ffffff 50%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px;
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1100px; margin: 0 auto; }
+
+    header {
+      text-align: center;
+      padding: 50px 20px 32px;
+    }
+
+    h1 {
+      font-size: 3.2rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #6366f1, #a855f7);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin: 20px 0 32px;
+      padding: 12px 24px;
+      background: white;
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .back-btn:hover {
+      background: var(--primary);
+      color: white;
+      transform: translateY(-3px);
+    }
+
+    /* ── ACTION BUTTONS STRIP ── */
+    .action-strip {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 40px;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 26px;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: var(--shadow-sm);
+      letter-spacing: 0.3px;
+    }
+
+    .action-btn.report {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: white;
+    }
+    .action-btn.report:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(239,68,68,0.35); }
+
+    .action-btn.announce {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: white;
+    }
+    .action-btn.announce:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(99,102,241,0.35); }
+
+    .action-btn.laundry {
+      background: linear-gradient(135deg, #06b6d4, #0284c7);
+      color: white;
+    }
+    .action-btn.laundry:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(6,182,212,0.35); }
+
+    .action-btn.guest {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: white;
+    }
+    .action-btn.guest:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(245,158,11,0.35); }
+
+    /* ── QUICK STATS ── */
+    .stats-row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 40px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      backdrop-filter: var(--blur);
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.5);
+      box-shadow: var(--shadow-sm);
+      padding: 18px 28px;
+      text-align: center;
+      flex: 1;
+      min-width: 150px;
+      max-width: 200px;
+    }
+
+    .stat-card .stat-num {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .stat-card .stat-label {
+      font-size: 0.82rem;
+      color: var(--text-light);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 2px;
+    }
+
+    /* ── ANNOUNCEMENTS ── */
+    .section-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title i { color: var(--primary); }
+
+    .announcement-list {
+      max-width: 900px;
+      margin: 0 auto 48px;
+    }
+
+    .announcement-item {
+      background: var(--card-bg);
+      backdrop-filter: var(--blur);
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,0.4);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+      overflow: hidden;
+      transition: all 0.25s ease;
+    }
+
+    .announcement-item:hover {
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-3px);
+    }
+
+    .announcement-header {
+      padding: 18px 24px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(99,102,241,0.08);
+      transition: background 0.2s;
+    }
+
+    .announcement-header:hover { background: rgba(99,102,241,0.15); }
+    .announcement-header h3 { font-size: 1.2rem; margin: 0; color: var(--primary-dark); }
+
+    .toggle-icon {
+      font-size: 1.2rem;
+      color: var(--primary);
+      transition: transform 0.3s;
+    }
+
+    .announcement-item.active .toggle-icon { transform: rotate(180deg); }
+
+    .announcement-content {
+      max-height: 0;
+      overflow: hidden;
+      padding: 0 24px;
+      transition: max-height 0.35s ease, padding 0.35s ease;
+    }
+
+    .announcement-item.active .announcement-content {
+      max-height: 800px;
+      padding: 24px;
+    }
+
+    .announcement-content p { margin: 10px 0; color: var(--text); }
+    .announcement-content strong { color: var(--primary-dark); }
+    .meta { font-size: 0.85rem; color: var(--text-light); margin-top: 14px; }
+
+    /* ── MODAL OVERLAY ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(6px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.25);
+      width: 100%;
+      max-width: 560px;
+      padding: 36px 32px;
+      position: relative;
+      animation: modalIn 0.3s ease;
+    }
+
+    @keyframes modalIn {
+      from { transform: translateY(30px) scale(0.96); opacity: 0; }
+      to   { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 18px;
+      right: 20px;
+      background: #f1f5f9;
+      border: none;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      color: var(--text-light);
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-close:hover { background: #e2e8f0; color: var(--text); }
+
+    .modal h2 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .modal .modal-subtitle {
+      color: var(--text-light);
+      font-size: 0.95rem;
+      margin-bottom: 24px;
+    }
+
+    .form-group { margin-bottom: 18px; }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: var(--text);
+      transition: border 0.2s;
+      outline: none;
+      background: #f8fafc;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--primary);
+      background: white;
+    }
+
+    .form-group textarea { resize: vertical; min-height: 100px; }
+
+    .form-row { display: flex; gap: 14px; }
+    .form-row .form-group { flex: 1; }
+
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: all 0.3s;
+    }
+
+    .submit-btn.red { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; }
+    .submit-btn.red:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(239,68,68,0.3); }
+
+    .submit-btn.indigo { background: linear-gradient(135deg, #6366f1, #4f46e5); color: white; }
+    .submit-btn.indigo:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(99,102,241,0.3); }
+
+    .submit-btn.cyan { background: linear-gradient(135deg, #06b6d4, #0284c7); color: white; }
+    .submit-btn.cyan:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(6,182,212,0.3); }
+
+    .submit-btn.amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+    .submit-btn.amber:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(245,158,11,0.3); }
+
+    /* ── LAUNDRY STATUS WIDGET ── */
+    .laundry-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .machine {
+      padding: 12px 8px;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .machine.free { background: #dcfce7; color: #166534; }
+    .machine.busy { background: #fee2e2; color: #991b1b; }
+    .machine.done { background: #fef9c3; color: #854d0e; }
+
+    .machine i { display: block; font-size: 1.5rem; margin-bottom: 4px; }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #1e293b;
+      color: white;
+      padding: 14px 28px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      z-index: 2000;
+      transition: transform 0.4s ease;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.success { background: #10b981; }
+
+    @media (max-width: 640px) {
+      h1 { font-size: 2.4rem; }
+      .action-strip { gap: 10px; }
+      .action-btn { padding: 12px 20px; font-size: 0.9rem; }
+      .laundry-grid { grid-template-columns: repeat(2, 1fr); }
+      .form-row { flex-direction: column; gap: 0; }
+      .modal { padding: 28px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Hostel Hub</h1>
+    <a href="index.html" class="back-btn">
+      <i class="fa-solid fa-arrow-left"></i> Back to Home
+    </a>
+  </header>
+
+  <!-- ACTION BUTTONS -->
+  <div class="action-strip">
+    <button class="action-btn report" onclick="openModal('reportModal')">
+      <i class="fa-solid fa-triangle-exclamation"></i> Report Issue
+    </button>
+    <button class="action-btn announce" onclick="openModal('announceModal')">
+      <i class="fa-solid fa-bullhorn"></i> Post Announcement
+    </button>
+    <button class="action-btn laundry" onclick="openModal('laundryModal')">
+      <i class="fa-solid fa-shirt"></i> Laundry Status
+    </button>
+    <button class="action-btn guest" onclick="openModal('guestModal')">
+      <i class="fa-solid fa-user-plus"></i> Guest Pass
+    </button>
+  </div>
+
+  <!-- QUICK STATS -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num">78</div>
+      <div class="stat-label">Merit Points</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="open-reports">3</div>
+      <div class="stat-label">Open Reports</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">2</div>
+      <div class="stat-label">Washers Free</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">Apr 15</div>
+      <div class="stat-label">Rent Due</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">Block D</div>
+      <div class="stat-label">Your Block</div>
+    </div>
+  </div>
+
+  <!-- ANNOUNCEMENTS -->
+  <div class="announcement-list">
+    <div class="section-title"><i class="fa-solid fa-bell"></i> Announcements</div>
+
+    <div class="announcement-item">
+      <div class="announcement-header" onclick="toggleAccordion(this)">
+        <h3>Water Supply Maintenance Notice</h3>
+        <i class="fa-solid fa-chevron-down toggle-icon"></i>
+      </div>
+      <div class="announcement-content">
+        <p><strong>Date:</strong> March 18 - March 19, 2026</p>
+        <p><strong>Affected Blocks:</strong> Block A, B, C (East Wing)</p>
+        <p>Water supply will be temporarily suspended from <strong>2:00 PM to 5:00 PM</strong> on March 18 and 19 for urgent pipe replacement works. Please store sufficient water in advance. Hot water will also be unavailable during this period.</p>
+        <p>Maintenance team contact: hostel.maintenance@university.edu.my</p>
+        <div class="meta">Posted on March 15, 2026 • Hostel Management Office</div>
+      </div>
+    </div>
+
+    <div class="announcement-item">
+      <div class="announcement-header" onclick="toggleAccordion(this)">
+        <h3>Lost & Found – Laptop Charger</h3>
+        <i class="fa-solid fa-chevron-down toggle-icon"></i>
+      </div>
+      <div class="announcement-content">
+        <p>A <strong>Lenovo LOQ Essential 15IRX11 charger (135W, slim tip)</strong> was found in the laundry room of Block D on March 14, 2026.</p>
+        <p>If this belongs to you, please visit the Hostel Office (Ground Floor, Admin Building) with proof of ownership within 7 days.</p>
+        <p>Unclaimed items after March 22 will be donated.</p>
+        <div class="meta">Posted on March 15, 2026 • Security & Lost Property Team</div>
+      </div>
+    </div>
+
+    <div class="announcement-item">
+      <div class="announcement-header" onclick="toggleAccordion(this)">
+        <h3>Upcoming Hostel Merit Points Deadline</h3>
+        <i class="fa-solid fa-chevron-down toggle-icon"></i>
+      </div>
+      <div class="announcement-content">
+        <p>All merit point submissions for the current semester must be submitted by <strong>March 31, 2026</strong>.</p>
+        <p>Late submissions will not be considered for room allocation priority in the next semester.</p>
+        <p>Current average merit points: 78/100. Next tier benefit unlocks at 90 points.</p>
+        <div class="meta">Posted on March 12, 2026 • Student Affairs Division</div>
+      </div>
+    </div>
+
+    <div class="announcement-item">
+      <div class="announcement-header" onclick="toggleAccordion(this)">
+        <h3>Fire Safety Drill – Mandatory Attendance</h3>
+        <i class="fa-solid fa-chevron-down toggle-icon"></i>
+      </div>
+      <div class="announcement-content">
+        <p>Date: <strong>March 25, 2026 (Wednesday) 8:00 PM</strong><br>Location: Assembly point in front of each block</p>
+        <p>All residents are required to participate. Attendance will be taken. Absence without valid reason will result in 10 demerit points.</p>
+        <p>Briefing + evacuation practice will take approximately 45 minutes.</p>
+        <div class="meta">Posted on March 10, 2026 • Safety & Security Office</div>
+      </div>
+    </div>
+
+    <!-- Student-posted announcements will appear here -->
+    <div id="student-announcements"></div>
+  </div>
+</div>
+
+
+<!-- ══ MODAL: REPORT ISSUE ══ -->
+<div class="modal-overlay" id="reportModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('reportModal')"><i class="fa-solid fa-xmark"></i></button>
+    <h2>🔧 Report an Issue</h2>
+    <p class="modal-subtitle">Let the hostel team know about damages, missing items, or facilities problems.</p>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Your Room No.</label>
+        <input type="text" placeholder="e.g. D-214" id="report-room"/>
+      </div>
+      <div class="form-group">
+        <label>Block</label>
+        <select id="report-block">
+          <option>Block A</option><option>Block B</option>
+          <option>Block C</option><option selected>Block D</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Issue Type</label>
+      <select id="report-type">
+        <option>🪑 Furniture Damage</option>
+        <option>💡 Electrical / Lights</option>
+        <option>🚿 Plumbing / Water</option>
+        <option>❄️ Air Conditioning</option>
+        <option>🔒 Lock / Door Issue</option>
+        <option>📦 Missing Furniture / Item</option>
+        <option>🧹 Cleanliness / Pest</option>
+        <option>🌐 WiFi / Internet</option>
+        <option>🚪 Common Area</option>
+        <option>⚠️ Other</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Description</label>
+      <textarea placeholder="Describe the problem in detail — what's broken, when it happened, and how severe it is..." id="report-desc"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Urgency</label>
+      <select id="report-urgency">
+        <option>🔴 High – Affects daily living immediately</option>
+        <option selected>🟡 Medium – Can wait a few days</option>
+        <option>🟢 Low – Minor issue</option>
+      </select>
+    </div>
+
+    <button class="submit-btn red" onclick="submitReport()">
+      <i class="fa-solid fa-paper-plane"></i> &nbsp;Submit Report
+    </button>
+  </div>
+</div>
+
+
+<!-- ══ MODAL: POST ANNOUNCEMENT ══ -->
+<div class="modal-overlay" id="announceModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('announceModal')"><i class="fa-solid fa-xmark"></i></button>
+    <h2>📢 Post an Announcement</h2>
+    <p class="modal-subtitle">Share something with fellow hostel residents — lost items, events, reminders, or tips.</p>
+
+    <div class="form-group">
+      <label>Your Name</label>
+      <input type="text" placeholder="e.g. Ahmad Razif" id="ann-name"/>
+    </div>
+
+    <div class="form-group">
+      <label>Category</label>
+      <select id="ann-category">
+        <option>📦 Lost & Found</option>
+        <option>🎉 Event / Activity</option>
+        <option>⚠️ Reminder / Warning</option>
+        <option>🛒 Buy / Sell / Trade</option>
+        <option>🤝 Looking for Roommate</option>
+        <option>💬 General Notice</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Title</label>
+      <input type="text" placeholder="Short, clear title" id="ann-title"/>
+    </div>
+
+    <div class="form-group">
+      <label>Message</label>
+      <textarea placeholder="Write your announcement here..." id="ann-message"></textarea>
+    </div>
+
+    <button class="submit-btn indigo" onclick="submitAnnouncement()">
+      <i class="fa-solid fa-bullhorn"></i> &nbsp;Post Now
+    </button>
+  </div>
+</div>
+
+
+<!-- ══ MODAL: LAUNDRY STATUS ══ -->
+<div class="modal-overlay" id="laundryModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('laundryModal')"><i class="fa-solid fa-xmark"></i></button>
+    <h2>👕 Laundry Status</h2>
+    <p class="modal-subtitle">Live machine availability across all blocks. Updates every 5 minutes.</p>
+
+    <p style="font-weight:700;margin-bottom:8px;">Block D – Washers</p>
+    <div class="laundry-grid" id="washers">
+      <!-- populated by JS -->
+    </div>
+
+    <p style="font-weight:700;margin:16px 0 8px;">Block D – Dryers</p>
+    <div class="laundry-grid" id="dryers"></div>
+
+    <div style="display:flex;gap:16px;margin-top:18px;font-size:0.85rem;flex-wrap:wrap;">
+      <span><span style="background:#dcfce7;color:#166534;padding:3px 10px;border-radius:999px;font-weight:700;">Free</span> Available</span>
+      <span><span style="background:#fee2e2;color:#991b1b;padding:3px 10px;border-radius:999px;font-weight:700;">Busy</span> In use</span>
+      <span><span style="background:#fef9c3;color:#854d0e;padding:3px 10px;border-radius:999px;font-weight:700;">Done</span> Laundry finished</span>
+    </div>
+
+    <button class="submit-btn cyan" style="margin-top:20px;" onclick="refreshLaundry()">
+      <i class="fa-solid fa-rotate"></i> &nbsp;Refresh Status
+    </button>
+  </div>
+</div>
+
+
+<!-- ══ MODAL: GUEST PASS ══ -->
+<div class="modal-overlay" id="guestModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('guestModal')"><i class="fa-solid fa-xmark"></i></button>
+    <h2>🪪 Guest Pass Request</h2>
+    <p class="modal-subtitle">Register visitors before they arrive. Unregistered guests may be denied entry.</p>
+
+    <div class="form-group">
+      <label>Your Room No.</label>
+      <input type="text" placeholder="e.g. D-214" id="guest-room"/>
+    </div>
+
+    <div class="form-group">
+      <label>Guest's Full Name</label>
+      <input type="text" placeholder="As per IC / Passport" id="guest-name"/>
+    </div>
+
+    <div class="form-group">
+      <label>Guest's IC / Passport No.</label>
+      <input type="text" placeholder="e.g. 991231-01-1234" id="guest-ic"/>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Visit Date</label>
+        <input type="date" id="guest-date"/>
+      </div>
+      <div class="form-group">
+        <label>Expected Time</label>
+        <input type="time" id="guest-time"/>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Purpose of Visit</label>
+      <select id="guest-purpose">
+        <option>Study / Group Work</option>
+        <option>Family Visit</option>
+        <option>Delivering Items</option>
+        <option>Social Visit</option>
+        <option>Other</option>
+      </select>
+    </div>
+
+    <button class="submit-btn amber" onclick="submitGuest()">
+      <i class="fa-solid fa-id-card"></i> &nbsp;Register Guest
+    </button>
+  </div>
+</div>
+
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <i class="fa-solid fa-circle-check"></i>
+  <span id="toast-msg">Done!</span>
+</div>
+
+
+<script>
+  /* ── MODALS ── */
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+    document.body.style.overflow = 'hidden';
+    if (id === 'laundryModal') renderLaundry();
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  // Close on overlay click
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay) closeModal(overlay.id);
+    });
+  });
+
+  /* ── TOAST ── */
+  function showToast(msg, type='success') {
+    const t = document.getElementById('toast');
+    const m = document.getElementById('toast-msg');
+    m.textContent = msg;
+    t.className = `toast ${type} show`;
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  /* ── REPORT SUBMIT ── */
+  function submitReport() {
+    const room = document.getElementById('report-room').value.trim();
+    const desc = document.getElementById('report-desc').value.trim();
+    if (!room || !desc) { showToast('Please fill in room number and description.', 'error'); return; }
+    
+    const count = document.getElementById('open-reports');
+    count.textContent = parseInt(count.textContent) + 1;
+    closeModal('reportModal');
+    showToast('✅ Report submitted! Ref #RPT-' + Math.floor(Math.random()*9000+1000));
+  }
+
+  /* ── ANNOUNCEMENT SUBMIT ── */
+  function submitAnnouncement() {
+    const name = document.getElementById('ann-name').value.trim();
+    const title = document.getElementById('ann-title').value.trim();
+    const msg = document.getElementById('ann-message').value.trim();
+    const cat = document.getElementById('ann-category').value;
+    if (!name || !title || !msg) { showToast('Please complete all fields.', 'error'); return; }
+
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('en-MY', { year: 'numeric', month: 'long', day: 'numeric' });
+
+    const item = document.createElement('div');
+    item.className = 'announcement-item';
+    item.innerHTML = `
+      <div class="announcement-header" onclick="toggleAccordion(this)">
+        <h3>${cat} ${title}</h3>
+        <i class="fa-solid fa-chevron-down toggle-icon"></i>
+      </div>
+      <div class="announcement-content">
+        <p>${msg}</p>
+        <div class="meta">Posted just now • ${name} — Student</div>
+      </div>`;
+    document.getElementById('student-announcements').prepend(item);
+
+    closeModal('announceModal');
+    showToast('📢 Announcement posted!');
+    document.getElementById('ann-name').value = '';
+    document.getElementById('ann-title').value = '';
+    document.getElementById('ann-message').value = '';
+  }
+
+  /* ── LAUNDRY ── */
+  const STATUSES = ['free','free','busy','done','busy','free','free','busy'];
+
+  function renderLaundry() {
+    const statuses = () => STATUSES.map(() => {
+      const r = Math.random();
+      return r < 0.45 ? 'free' : r < 0.75 ? 'busy' : 'done';
+    });
+
+    const labels = { free: 'Free', busy: 'In Use', done: 'Done ✓' };
+    const icons  = { free: 'fa-solid fa-shirt', busy: 'fa-solid fa-spinner fa-spin', done: 'fa-solid fa-check-circle' };
+
+    ['washers','dryers'].forEach(id => {
+      const grid = document.getElementById(id);
+      const st = statuses();
+      grid.innerHTML = st.map((s,i) => `
+        <div class="machine ${s}">
+          <i class="${icons[s]}"></i>
+          #${i+1} ${labels[s]}
+        </div>`).join('');
+    });
+  }
+
+  function refreshLaundry() { renderLaundry(); showToast('♻️ Laundry status refreshed!'); }
+
+  /* ── GUEST PASS ── */
+  function submitGuest() {
+    const name = document.getElementById('guest-name').value.trim();
+    const room = document.getElementById('guest-room').value.trim();
+    const ic = document.getElementById('guest-ic').value.trim();
+    const date = document.getElementById('guest-date').value;
+    if (!name || !room || !ic || !date) { showToast('Please fill all required fields.', 'error'); return; }
+    closeModal('guestModal');
+    showToast('🪪 Guest registered! Pass #GP-' + Math.floor(Math.random()*9000+1000));
+  }
+
+  /* ── ACCORDION ── */
+  function toggleAccordion(header) {
+    header.parentElement.classList.toggle('active');
+  }
+
+  // Default today's date for guest pass
+  document.getElementById('guest-date').valueAsDate = new Date();
+</script>
+
+</body>
+</html>
